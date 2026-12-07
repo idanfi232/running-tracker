@@ -50,6 +50,23 @@ class AudioAlerts {
     });
   }
 
+  /** Single short tone (used by the pre-run countdown). */
+  beep(freq = 700, seconds = 0.14) {
+    const ctx = this.ctx;
+    if (!ctx || this.mode === 'silent') return;
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + seconds + 0.02);
+  }
+
   announce(text: string | null, lang: Lang = 'en') {
     if (!text || this.mode === 'silent') return;
     this.chime();

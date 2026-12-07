@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import PlanForm from '../components/plan/PlanForm';
-import { Card, btnGhost, btnPrimary } from '../components/ui';
+import { Card, ConfirmDialog, CopyIcon, PlayIcon, Toast, btnGhost, btnPrimary } from '../components/ui';
 import { deletePlan, listPlans, savePlan } from '../db/database';
 import { audio } from '../engine/audioAlerts';
 import { displayPlanName, stepName, useI18n, type TFn } from '../i18n';
@@ -54,7 +54,12 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
   const arrow = lang === 'he' ? ' ← ' : ' → ';
   const [plans, setPlans] = useState<WorkoutPlan[]>([]);
   const [editing, setEditing] = useState<WorkoutPlan | null>(null);
-  const [menuId, setMenuId] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState<WorkoutPlan | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const flash = (m: string) => {
+    setToast(m);
+    window.setTimeout(() => setToast(null), 2500);
+  };
   const [useSim, setUseSim] = useState(() => localStorage.getItem('rt.sim') !== '0');
   const [simSpeed, setSimSpeed] = useState(5);
 
@@ -69,6 +74,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
   };
 
   if (editing) {
+    const existing = plans.some((x) => x.id === editing.id);
     return (
       <div className="mx-auto max-w-md p-4 pb-32">
         <h1 className="mb-4 text-2xl font-bold">{editing.name ? t('p.edit') : t('p.new')}</h1>
@@ -80,7 +86,24 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
             setEditing(null);
             void refresh();
           }}
+          onDelete={existing ? () => setConfirmDel(editing) : undefined}
         />
+        {confirmDel && (
+          <ConfirmDialog
+            title={t('p.deleteTitle')}
+            message={t('p.deleteMsg', { name: confirmDel.name })}
+            confirmLabel={t('h.delete')}
+            cancelLabel={t('f.cancel')}
+            onCancel={() => setConfirmDel(null)}
+            onConfirm={async () => {
+              await deletePlan(confirmDel.id);
+              setConfirmDel(null);
+              setEditing(null);
+              void refresh();
+              flash(t('p.deleted'));
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -122,64 +145,46 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
 
       {plans.map((p) => {
         const name = displayPlanName(t, p.id, p.name);
-        const open = menuId === p.id;
+        const open = () => setEditing({ ...p, name });
         return (
-          <Card key={p.id} className="relative space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-lg font-bold">{name}</div>
-                <div className="mt-1 text-sm text-slate-400">{describe(p, t, arrow)}</div>
+          <Card key={p.id} className="!p-3">
+            <div
+              role="button"
+              tabIndex={0}
+              className="flex cursor-pointer items-center gap-3"
+              onClick={open}
+              onKeyDown={(e) => e.key === 'Enter' && open()}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-lg font-bold">{name}</div>
+                <div className="mt-0.5 text-sm text-slate-400">{describe(p, t, arrow)}</div>
               </div>
-              <button
-                className="shrink-0 rounded-lg bg-slate-800 px-3 py-1 text-lg font-bold leading-none"
-                aria-label="menu"
-                aria-expanded={open}
-                onClick={() => setMenuId(open ? null : p.id)}
-              >
-                ⋯
-              </button>
-            </div>
-            <button className={`${btnPrimary} w-full`} onClick={() => start(p)}>{t('p.start')}</button>
-
-            {open && (
-              <div className="absolute end-3 top-14 z-10 w-40 overflow-hidden rounded-xl bg-slate-800 shadow-xl ring-1 ring-slate-700">
+              <div className="flex shrink-0 flex-col items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 <button
-                  className="block w-full px-4 py-3 text-start text-base hover:bg-slate-700"
-                  onClick={() => {
-                    setMenuId(null);
-                    setEditing({ ...p, name });
-                  }}
+                  aria-label={t('p.start')}
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-slate-950 active:scale-95"
+                  onClick={() => start(p)}
                 >
-                  {t('p.editBtn')}
+                  <PlayIcon />
                 </button>
                 <button
-                  className="block w-full border-t border-slate-700 px-4 py-3 text-start text-base hover:bg-slate-700"
+                  aria-label={t('p.copy')}
+                  className="rounded-lg p-1.5 text-slate-400 active:scale-95"
                   onClick={async () => {
-                    setMenuId(null);
                     const now = new Date().toISOString();
                     await savePlan({ ...p, id: crypto.randomUUID(), name: `${name} (${t('p.copySuffix')})`, createdAt: now, updatedAt: now });
                     void refresh();
+                    flash(t('p.copied'));
                   }}
                 >
-                  {t('p.copy')}
-                </button>
-                <button
-                  className="block w-full border-t border-slate-700 px-4 py-3 text-start text-base text-rose-300 hover:bg-slate-700"
-                  onClick={async () => {
-                    setMenuId(null);
-                    if (confirm(t('p.confirmDelete', { name }))) {
-                      await deletePlan(p.id);
-                      void refresh();
-                    }
-                  }}
-                >
-                  {t('h.delete')}
+                  <CopyIcon />
                 </button>
               </div>
-            )}
+            </div>
           </Card>
         );
       })}
+      <Toast message={toast} />
     </div>
   );
 }

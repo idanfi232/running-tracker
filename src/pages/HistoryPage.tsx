@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, CategoryBadge, Card, Ltr } from '../components/ui';
+import { CATEGORIES, CategoryBadge, Card, ConfirmDialog, Ltr, Toast } from '../components/ui';
 import { deleteRun, listRuns } from '../db/database';
 import { displayPlanName, useI18n } from '../i18n';
 import type { RunRecord, WorkoutCategory } from '../types/workout';
@@ -10,6 +10,8 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [cat, setCat] = useState<WorkoutCategory | 'all'>('all');
   const [plan, setPlan] = useState('all');
+  const [toDelete, setToDelete] = useState<RunRecord | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   const refresh = () => listRuns().then(setRuns);
   useEffect(() => {
@@ -81,19 +83,28 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
               <span><Ltr>{formatPace(r.avgPaceSecPerKm)}</Ltr> {t('unit.perKm')}</span>
             </div>
           </button>
-          <button
-            className="text-xs text-slate-500 underline"
-            onClick={async () => {
-              if (confirm(t('h.confirm'))) {
-                await deleteRun(r.id);
-                void refresh();
-              }
-            }}
-          >
+          <button className="text-xs text-slate-500 underline" onClick={() => setToDelete(r)}>
             {t('h.delete')}
           </button>
         </Card>
       ))}
+      {toDelete && (
+        <ConfirmDialog
+          title={t('h.deleteTitle')}
+          message={t('h.deleteMsg', { name: nameOf(toDelete), date: new Date(toDelete.startedAt).toLocaleDateString(locale) })}
+          confirmLabel={t('h.delete')}
+          cancelLabel={t('f.cancel')}
+          onCancel={() => setToDelete(null)}
+          onConfirm={async () => {
+            await deleteRun(toDelete.id);
+            setToDelete(null);
+            void refresh();
+            setToast(t('h.deleted'));
+            window.setTimeout(() => setToast(null), 2500);
+          }}
+        />
+      )}
+      <Toast message={toast} />
     </div>
   );
 }

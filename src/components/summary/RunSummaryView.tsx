@@ -22,7 +22,7 @@ export default function RunSummaryView({ run }: { run: RunRecord }) {
           {d.toLocaleDateString(locale)} {d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
         </div>
       </div>
-      <Card className="grid grid-cols-2 gap-x-4 gap-y-4">
+      <Card className="grid grid-cols-2 gap-2 !p-2">
         <Stat big label={t('m.distance')} value={formatKm(run.totalDistanceMeters)} unit={t('unit.km')} />
         <Stat big label={t('m.time')} value={formatDuration(run.totalDurationSeconds)} />
         <Stat label={t('m.avgPace')} value={formatPace(run.avgPaceSecPerKm)} unit={perKm} />

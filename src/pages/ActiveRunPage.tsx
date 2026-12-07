@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActiveStepCard, GpsBadge, MetricsGrid } from '../components/run/LiveHud';
 import { CategoryBadge, btnDanger, btnGhost, btnPrimary } from '../components/ui';
 import { displayPlanName, useI18n } from '../i18n';
@@ -17,7 +17,7 @@ interface Props {
   onAbort: () => void;
 }
 
-export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: Props) {
+function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: Props) {
   const { t } = useI18n();
   const [simSpeed, setSimSpeed] = useState(initialSpeed);
   const [audioMode, setAudioMode] = useState<AudioMode>(audio.mode);
@@ -103,5 +103,40 @@ export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFi
         {t('discard')}
       </button>
     </div>
+  );
+}
+
+/** 3-2-1 before the engine (and its timer) starts. */
+function Countdown({ onDone, onAbort }: { onDone: () => void; onAbort: () => void }) {
+  const { t } = useI18n();
+  const [n, setN] = useState(3);
+  useEffect(() => {
+    if (n === 0) {
+      audio.beep(1100, 0.35);
+      onDone();
+      return;
+    }
+    audio.beep(700);
+    const id = window.setTimeout(() => setN(n - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [n, onDone]);
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
+      <div className="text-xl font-semibold text-slate-300">{t('cd.ready')}</div>
+      <div key={n} className="animate-pulse text-[9rem] font-black leading-none tabular-nums text-emerald-400">
+        {n || ''}
+      </div>
+      <button className={btnGhost} onClick={onAbort}>{t('f.cancel')}</button>
+    </div>
+  );
+}
+
+export default function ActiveRunPage(props: Props) {
+  const [started, setStarted] = useState(false);
+  const begin = useCallback(() => setStarted(true), []);
+  return started ? (
+    <RunScreen {...props} />
+  ) : (
+    <Countdown onDone={begin} onAbort={props.onAbort} />
   );
 }

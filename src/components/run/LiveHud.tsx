@@ -67,13 +67,13 @@ export function MetricsGrid({ snap }: { snap: RunSnapshot }) {
   const perKm = t('unit.perKm');
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl bg-slate-900 p-4">
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-900 p-2">
         <Stat big label={t('m.distance')} value={formatKm(snap.totalDistanceMeters)} unit={t('unit.km')} />
         <Stat big label={t('m.time')} value={formatDuration(snap.totalElapsedSeconds)} />
         <Stat big label={t('m.pace')} value={formatPace(snap.currentPaceSecPerKm)} unit={perKm} />
         <Stat big label={t('m.avgPace')} value={formatPace(snap.avgPaceSecPerKm)} unit={perKm} />
       </div>
-      <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-900 p-4">
+      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-900 p-2">
         <Stat label={t('m.elevGain')} value={`+${Math.round(snap.elevationGainMeters)}`} unit={t('unit.m')} />
         <Stat
           label={t('m.altitude')}

@@ -311,10 +311,12 @@ export default function PlanForm({
   initial,
   onSave,
   onCancel,
+  onDelete,
 }: {
   initial: WorkoutPlan;
   onSave: (p: WorkoutPlan) => void;
   onCancel: () => void;
+  onDelete?: () => void;
 }) {
   const { t } = useI18n();
   const [p, setP] = useState<WorkoutPlan>(() => normalize(initial));
@@ -378,6 +380,12 @@ export default function PlanForm({
         <div className={label}>{t('f.notes')}</div>
         <textarea className={input} rows={2} value={p.notes ?? ''} onChange={(e) => set({ notes: e.target.value })} />
       </div>
+
+      {onDelete && (
+        <button className="w-full rounded-xl border border-rose-500/40 px-4 py-3 font-semibold text-rose-300" onClick={onDelete}>
+          {t('p.deleteBtn')}
+        </button>
+      )}
 
       {/* Always-visible action bar (covers the bottom nav while editing). */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950/95 backdrop-blur">

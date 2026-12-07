@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import PlanForm from '../components/plan/PlanForm';
 import { Card, ConfirmDialog, CopyIcon, PlayIcon, Toast, btnGhost, btnPrimary } from '../components/ui';
 import { deletePlan, listPlans, savePlan } from '../db/database';
+import { useLive } from '../hooks/useLive';
 import { audio } from '../engine/audioAlerts';
 import { displayPlanName, stepName, useI18n, type TFn } from '../i18n';
 import type { RunMode } from '../hooks/useRunSession';
@@ -52,7 +53,7 @@ function describe(p: WorkoutPlan, t: TFn, arrow: string): string {
 export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => void }) {
   const { t, lang } = useI18n();
   const arrow = lang === 'he' ? ' ← ' : ' → ';
-  const [plans, setPlans] = useState<WorkoutPlan[]>([]);
+  const plans = useLive(() => listPlans(), [] as WorkoutPlan[]);
   const [editing, setEditing] = useState<WorkoutPlan | null>(null);
   const [confirmDel, setConfirmDel] = useState<WorkoutPlan | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -63,10 +64,6 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
   const [useSim, setUseSim] = useState(() => localStorage.getItem('rt.sim') !== '0');
   const [simSpeed, setSimSpeed] = useState(5);
 
-  const refresh = () => listPlans().then(setPlans);
-  useEffect(() => {
-    void refresh();
-  }, []);
 
   const start = (plan: WorkoutPlan | null) => {
     audio.unlock(); // user gesture: lets mobile browsers play chime + speech
@@ -84,7 +81,6 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
           onSave={async (p) => {
             await savePlan(p);
             setEditing(null);
-            void refresh();
           }}
           onDelete={existing ? () => setConfirmDel(editing) : undefined}
         />
@@ -99,7 +95,6 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
               await deletePlan(confirmDel.id);
               setConfirmDel(null);
               setEditing(null);
-              void refresh();
               flash(t('p.deleted'));
             }}
           />
@@ -173,7 +168,6 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
                   onClick={async () => {
                     const now = new Date().toISOString();
                     await savePlan({ ...p, id: crypto.randomUUID(), name: `${name} (${t('p.copySuffix')})`, createdAt: now, updatedAt: now });
-                    void refresh();
                     flash(t('p.copied'));
                   }}
                 >

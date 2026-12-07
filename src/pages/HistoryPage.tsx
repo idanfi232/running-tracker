@@ -1,22 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CATEGORIES, CategoryBadge, Card, ConfirmDialog, Ltr, Toast } from '../components/ui';
 import { deleteRun, listRuns } from '../db/database';
+import { useLive } from '../hooks/useLive';
 import { displayPlanName, useI18n } from '../i18n';
 import type { RunRecord, WorkoutCategory } from '../types/workout';
 import { formatDuration, formatKm, formatPace } from '../utils/formatters';
 
 export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }) {
   const { t, locale } = useI18n();
-  const [runs, setRuns] = useState<RunRecord[]>([]);
+  const runs = useLive(() => listRuns(), [] as RunRecord[]);
   const [cat, setCat] = useState<WorkoutCategory | 'all'>('all');
   const [plan, setPlan] = useState('all');
   const [toDelete, setToDelete] = useState<RunRecord | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const refresh = () => listRuns().then(setRuns);
-  useEffect(() => {
-    void refresh();
-  }, []);
 
   // Group by the displayed (localised) workout name so the filter reads naturally.
   const nameOf = (r: RunRecord) => (r.planId ? displayPlanName(t, r.planId, r.planName) : t('freeRun'));
@@ -98,7 +95,6 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
           onConfirm={async () => {
             await deleteRun(toDelete.id);
             setToDelete(null);
-            void refresh();
             setToast(t('h.deleted'));
             window.setTimeout(() => setToast(null), 2500);
           }}

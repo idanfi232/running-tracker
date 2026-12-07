@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n';
 
-export type Tab = 'plans' | 'history';
+export type Tab = 'plans' | 'history' | 'account';
 
 export default function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   const { t, lang, setLang } = useI18n();
@@ -16,9 +16,10 @@ export default function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: T
     <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-slate-800 bg-slate-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       {item('plans', t('navWorkouts'))}
       {item('history', t('navHistory'))}
+      {item('account', t('navAccount'))}
       <button
         onClick={() => setLang(lang === 'he' ? 'en' : 'he')}
-        className="px-5 text-sm font-bold text-amber-300"
+        className="px-4 text-sm font-bold text-amber-300"
         aria-label="Language"
       >
         {t('switchLang')}

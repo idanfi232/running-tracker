@@ -81,6 +81,7 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  tone = 'danger',
 }: {
   title: string;
   message: string;
@@ -88,6 +89,7 @@ export function ConfirmDialog({
   cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  tone?: 'danger' | 'info';
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-6" onClick={onCancel}>
@@ -97,12 +99,12 @@ export function ConfirmDialog({
         className="w-full max-w-sm rounded-2xl bg-slate-900 p-5 shadow-2xl ring-1 ring-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/15 text-2xl">🗑️</div>
+        <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-full text-2xl ${tone === 'danger' ? 'bg-rose-500/15' : 'bg-emerald-500/15'}`}>{tone === 'danger' ? '🗑️' : '☁️'}</div>
         <h2 className="text-xl font-bold">{title}</h2>
         <p className="mt-2 text-slate-300">{message}</p>
         <div className="mt-5 flex gap-2">
           <button className={`${btnGhost} flex-1`} onClick={onCancel}>{cancelLabel}</button>
-          <button className={`${btnDanger} flex-1`} onClick={onConfirm}>{confirmLabel}</button>
+          <button className={`${tone === 'danger' ? btnDanger : btnPrimary} flex-1`} onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActiveStepCard, GpsBadge, MetricsGrid } from '../components/run/LiveHud';
-import { CategoryBadge, btnDanger, btnGhost, btnPrimary } from '../components/ui';
+import { CategoryBadge, FinishDialog, btnGhost, btnPrimary } from '../components/ui';
 import { displayPlanName, useI18n } from '../i18n';
 import { audio, type AudioMode } from '../engine/audioAlerts';
 import { useRunSession, type RunMode } from '../hooks/useRunSession';
@@ -21,8 +21,17 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
   const { t } = useI18n();
   const [simSpeed, setSimSpeed] = useState(initialSpeed);
   const [audioMode, setAudioMode] = useState<AudioMode>(audio.mode);
-  const [confirmFinish, setConfirmFinish] = useState(false);
-  const session = useRunSession({ plan, mode, simSpeed, onFinished });
+  const [finishAsk, setFinishAsk] = useState(false); // user pressed Finish
+  const [pending, setPending] = useState<RunRecord | null>(null); // workout completed by itself
+  const saveIntent = useRef(false);
+  const pausedBefore = useRef(false);
+  const session = useRunSession({
+    plan,
+    mode,
+    simSpeed,
+    // Called once when the run completes. If the user already chose Save, save; else ask.
+    onFinished: (record) => (saveIntent.current ? onFinished(record) : setPending(record)),
+  });
   const { snap } = session;
   useWakeLock(snap.state === 'running' || snap.state === 'paused');
 
@@ -30,13 +39,22 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
   const gpsAcc = mode === 'sim' ? 5 : snap.lastAccuracyMeters;
   const category = plan?.category ?? 'volume';
 
+  // Finish: freeze the clock and ask. Time does not run while the popup is open.
   const finishTap = () => {
-    if (!confirmFinish) {
-      setConfirmFinish(true);
-      window.setTimeout(() => setConfirmFinish(false), 3500);
-      return;
-    }
-    session.finish();
+    pausedBefore.current = snap.state === 'paused';
+    if (snap.state === 'running') session.pause();
+    setFinishAsk(true);
+  };
+
+  const saveRun = () => {
+    if (pending) return onFinished(pending);
+    saveIntent.current = true;
+    session.finish(); // completes the run -> onFinished above -> save and leave
+  };
+
+  const keepRunning = () => {
+    setFinishAsk(false);
+    if (!pausedBefore.current) session.resume();
   };
 
   return (
@@ -95,13 +113,23 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
         <button className={btnGhost} onClick={session.skip} disabled={!snap.step || paused}>
           {t('nextStep')}
         </button>
-        <button className={confirmFinish ? btnDanger : btnGhost} onClick={finishTap}>
-          {confirmFinish ? t('tapAgain') : t('finish')}
+        <button className={btnGhost} onClick={finishTap}>
+          {t('finish')}
         </button>
       </div>
-      <button className="text-center text-sm text-slate-500 underline" onClick={onAbort}>
-        {t('discard')}
-      </button>
+
+      {(finishAsk || pending) && (
+        <FinishDialog
+          title={pending ? t('fin.done.title') : t('fin.title')}
+          message={pending ? t('fin.done.msg') : t('fin.msg')}
+          saveLabel={t('fin.save')}
+          discardLabel={t('fin.discard')}
+          continueLabel={pending ? undefined : t('fin.continue')}
+          onSave={saveRun}
+          onDiscard={onAbort}
+          onContinue={pending ? undefined : keepRunning}
+        />
+      )}
     </div>
   );
 }

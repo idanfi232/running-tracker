@@ -3,7 +3,7 @@ import type { RunRecord } from './types/workout';
 import AuthScreen from './auth/AuthScreen';
 import { useAuth } from './auth/AuthProvider';
 import BottomNav, { type Tab } from './components/layout/BottomNav';
-import { ConfirmDialog } from './components/ui';
+import { ConfirmDialog, Toast } from './components/ui';
 import { countAnonymousData, importAnonymousData, openDb, saveRun, seedIfEmpty } from './db/database';
 import { useI18n } from './i18n';
 import AccountPage from './pages/AccountPage';
@@ -19,7 +19,6 @@ type View =
   | { name: 'detail'; id: string };
 
 const AUTH_SEEN = 'rt.authSeen';
-const MIN_SAVE_METERS = 10;
 const safeGet = (k: string) => {
   try {
     return localStorage.getItem(k);
@@ -46,7 +45,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('plans');
   const [view, setView] = useState<View>({ name: 'tabs' });
   const [authOpen, setAuthOpen] = useState(false);
-  const [shortRun, setShortRun] = useState<RunRecord | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [authSeen, setAuthSeen] = useState(() => safeGet(AUTH_SEEN) === '1');
 
   const dbKey = uid ?? 'anon';
@@ -87,15 +86,21 @@ export default function App() {
     return startSync(uid);
   }, [uid, syncGo, dbFor]);
 
-  // Always lands on the run's summary, even if saving hit a problem.
+  const flash = (m: string) => {
+    setToast(m);
+    window.setTimeout(() => setToast(null), 2500);
+  };
+
+  // Save, then back to the main screen (even if saving hit a problem).
   const persistRun = async (record: RunRecord) => {
     try {
       await saveRun(record);
+      flash(t('run.saved'));
     } catch (e) {
       console.error('saving run failed', e);
     }
-    setTab('history');
-    setView({ name: 'detail', id: record.id });
+    setTab('plans');
+    setView({ name: 'tabs' });
   };
 
   const finishAuthStep = () => {
@@ -139,32 +144,12 @@ export default function App() {
         plan={view.req.plan}
         mode={view.req.mode}
         simSpeed={view.req.simSpeed}
-        onAbort={() => setView({ name: 'tabs' })}
-        onFinished={async (record) => {
-          if (record.totalDistanceMeters < MIN_SAVE_METERS) return setShortRun(record);
-          await persistRun(record);
-        }}
-      />
-    );
-  }
-
-  if (shortRun) {
-    return (
-      <ConfirmDialog
-        title={t('short.title')}
-        message={t('short.msg', { m: Math.round(shortRun.totalDistanceMeters) })}
-        confirmLabel={t('short.save')}
-        cancelLabel={t('short.discard')}
-        tone="info"
-        onConfirm={() => {
-          const r = shortRun;
-          setShortRun(null);
-          void persistRun(r);
-        }}
-        onCancel={() => {
-          setShortRun(null);
+        onAbort={() => {
+          setTab('plans');
           setView({ name: 'tabs' });
+          flash(t('run.discarded'));
         }}
+        onFinished={persistRun}
       />
     );
   }
@@ -175,6 +160,7 @@ export default function App() {
 
   return (
     <div key={dbKey}>
+      <Toast message={toast} />
       {tab === 'plans' && <PlansPage onStart={(req) => setView({ name: 'run', req, key: Date.now() })} />}
       {tab === 'history' && <HistoryPage onOpen={(id) => setView({ name: 'detail', id })} />}
       {tab === 'account' && <AccountPage onSignIn={() => setAuthOpen(true)} />}

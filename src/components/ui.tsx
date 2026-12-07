@@ -121,3 +121,43 @@ export function Toast({ message }: { message: string | null }) {
     </div>
   );
 }
+
+/** Shown after Finish (or when a workout completes): save or discard, then leave the run screen. */
+export function FinishDialog({
+  title,
+  message,
+  saveLabel,
+  discardLabel,
+  continueLabel,
+  onSave,
+  onDiscard,
+  onContinue,
+}: {
+  title: string;
+  message: string;
+  saveLabel: string;
+  discardLabel: string;
+  continueLabel?: string;
+  onSave: () => void;
+  onDiscard: () => void;
+  onContinue?: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-6">
+      <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-slate-900 p-5 shadow-2xl ring-1 ring-slate-700">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-2xl">🏁</div>
+        <h2 className="text-xl font-bold">{title}</h2>
+        <p className="mt-2 text-slate-300">{message}</p>
+        <div className="mt-5 flex gap-2">
+          <button className={`${btnDanger} flex-1`} onClick={onDiscard}>{discardLabel}</button>
+          <button className={`${btnPrimary} flex-1`} onClick={onSave}>{saveLabel}</button>
+        </div>
+        {onContinue && continueLabel && (
+          <button className="mt-3 w-full text-center text-sm text-slate-400 underline" onClick={onContinue}>
+            {continueLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

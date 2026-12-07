@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { RunRecord } from './types/workout';
 import AuthScreen from './auth/AuthScreen';
 import { useAuth } from './auth/AuthProvider';
 import BottomNav, { type Tab } from './components/layout/BottomNav';
@@ -18,6 +19,7 @@ type View =
   | { name: 'detail'; id: string };
 
 const AUTH_SEEN = 'rt.authSeen';
+const MIN_SAVE_METERS = 10;
 const safeGet = (k: string) => {
   try {
     return localStorage.getItem(k);
@@ -44,6 +46,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('plans');
   const [view, setView] = useState<View>({ name: 'tabs' });
   const [authOpen, setAuthOpen] = useState(false);
+  const [shortRun, setShortRun] = useState<RunRecord | null>(null);
   const [authSeen, setAuthSeen] = useState(() => safeGet(AUTH_SEEN) === '1');
 
   const dbKey = uid ?? 'anon';
@@ -83,6 +86,17 @@ export default function App() {
     if (!uid || !syncGo || dbFor !== uid) return;
     return startSync(uid);
   }, [uid, syncGo, dbFor]);
+
+  // Always lands on the run's summary, even if saving hit a problem.
+  const persistRun = async (record: RunRecord) => {
+    try {
+      await saveRun(record);
+    } catch (e) {
+      console.error('saving run failed', e);
+    }
+    setTab('history');
+    setView({ name: 'detail', id: record.id });
+  };
 
   const finishAuthStep = () => {
     safeSet(AUTH_SEEN, '1');
@@ -127,10 +141,29 @@ export default function App() {
         simSpeed={view.req.simSpeed}
         onAbort={() => setView({ name: 'tabs' })}
         onFinished={async (record) => {
-          if (record.totalDistanceMeters < 10) return setView({ name: 'tabs' }); // nothing worth saving
-          await saveRun(record);
-          setTab('history');
-          setView({ name: 'detail', id: record.id });
+          if (record.totalDistanceMeters < MIN_SAVE_METERS) return setShortRun(record);
+          await persistRun(record);
+        }}
+      />
+    );
+  }
+
+  if (shortRun) {
+    return (
+      <ConfirmDialog
+        title={t('short.title')}
+        message={t('short.msg', { m: Math.round(shortRun.totalDistanceMeters) })}
+        confirmLabel={t('short.save')}
+        cancelLabel={t('short.discard')}
+        tone="info"
+        onConfirm={() => {
+          const r = shortRun;
+          setShortRun(null);
+          void persistRun(r);
+        }}
+        onCancel={() => {
+          setShortRun(null);
+          setView({ name: 'tabs' });
         }}
       />
     );

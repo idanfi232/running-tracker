@@ -2,6 +2,10 @@ export type Lang = 'he' | 'en';
 
 const he = {
   navWorkouts: 'אימונים',
+  'short.title': 'ריצה קצרה מאוד',
+  'short.msg': 'נרשמו רק {m} מטרים. לשמור את הריצה בכל זאת?',
+  'short.save': 'שמור',
+  'short.discard': 'מחק',
   navAccount: 'חשבון',
   'auth.title': 'התחברות',
   'auth.signup': 'יצירת חשבון',
@@ -193,6 +197,10 @@ export type StringKey = keyof typeof he;
 
 const en: Record<StringKey, string> = {
   navWorkouts: 'Workouts',
+  'short.title': 'Very short run',
+  'short.msg': 'Only {m} meters were recorded. Save this run anyway?',
+  'short.save': 'Save',
+  'short.discard': 'Discard',
   navAccount: 'Account',
   'auth.title': 'Sign in',
   'auth.signup': 'Create account',

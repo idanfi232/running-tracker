@@ -65,22 +65,31 @@ export const cloudHooks: {
   deleteRun?: (r: RunRecord) => void;
 } = {};
 
+/** Cloud mirroring is best-effort: a sync problem must never break a local save. */
+const safe = (fn: () => void) => {
+  try {
+    fn();
+  } catch (e) {
+    console.warn('cloud sync call failed', e);
+  }
+};
+
 export const listPlans = () => db.plans.orderBy('updatedAt').reverse().toArray();
 
 export async function savePlan(p: WorkoutPlan): Promise<void> {
   const rec = { ...p, updatedAt: new Date().toISOString() };
   await db.plans.put(rec);
-  cloudHooks.savePlan?.(rec);
+  safe(() => cloudHooks.savePlan?.(rec));
 }
 
 export async function deletePlan(id: string): Promise<void> {
   await db.plans.delete(id);
-  cloudHooks.deletePlan?.(id);
+  safe(() => cloudHooks.deletePlan?.(id));
 }
 
 export async function saveRun(r: RunRecord): Promise<void> {
   await db.runs.put(r);
-  cloudHooks.saveRun?.(r);
+  safe(() => cloudHooks.saveRun?.(r));
 }
 
 export const getRun = (id: string) => db.runs.get(id);
@@ -88,7 +97,7 @@ export const getRun = (id: string) => db.runs.get(id);
 export async function deleteRun(id: string): Promise<void> {
   const r = await db.runs.get(id);
   await db.runs.delete(id);
-  if (r) cloudHooks.deleteRun?.(r);
+  if (r) safe(() => cloudHooks.deleteRun?.(r));
 }
 
 export const listRuns = () => db.runs.orderBy('startedAt').reverse().toArray();

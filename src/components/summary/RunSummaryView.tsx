@@ -19,6 +19,7 @@ export default function RunSummaryView({ run }: { run: RunRecord }) {
         <div className="text-xl font-bold">{name}</div>
         <div className="flex items-center gap-2 text-sm text-slate-400">
           <CategoryBadge category={run.category} />
+          {run.simulated && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
           {d.toLocaleDateString(locale)} {d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
         </div>
       </div>

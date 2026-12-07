@@ -30,7 +30,11 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
     mode,
     simSpeed,
     // Called once when the run completes. If the user already chose Save, save; else ask.
-    onFinished: (record) => (saveIntent.current ? onFinished(record) : setPending(record)),
+    onFinished: (record) => {
+      const r = mode === 'sim' ? { ...record, simulated: true } : record;
+      if (saveIntent.current) onFinished(r);
+      else setPending(r);
+    },
   });
   const { snap } = session;
   useWakeLock(snap.state === 'running' || snap.state === 'paused');

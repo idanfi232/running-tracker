@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PlanForm from '../components/plan/PlanForm';
 import { Card, ConfirmDialog, CopyIcon, PlayIcon, Toast, btnGhost, btnPrimary } from '../components/ui';
 import { deletePlan, listPlans, savePlan } from '../db/database';
+import { isDevMode, setSimulatorPreferred, simulatorPreferred } from '../dev';
 import { useLive } from '../hooks/useLive';
 import { audio } from '../engine/audioAlerts';
 import { displayPlanName, stepName, useI18n, type TFn } from '../i18n';
@@ -61,13 +62,14 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
     setToast(m);
     window.setTimeout(() => setToast(null), 2500);
   };
-  const [useSim, setUseSim] = useState(() => localStorage.getItem('rt.sim') !== '0');
+  const dev = isDevMode();
+  const [useSim, setUseSim] = useState(() => simulatorPreferred());
   const [simSpeed, setSimSpeed] = useState(5);
 
 
   const start = (plan: WorkoutPlan | null) => {
     audio.unlock(); // user gesture: lets mobile browsers play chime + speech
-    onStart({ plan, mode: useSim ? 'sim' : 'gps', simSpeed });
+    onStart({ plan, mode: dev && useSim ? 'sim' : 'gps', simSpeed });
   };
 
   if (editing) {
@@ -110,6 +112,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
         <button className={btnPrimary} onClick={() => setEditing(blankPlan())}>{t('p.newBtn')}</button>
       </div>
 
+      {dev && (
       <Card className="space-y-2">
         <label className="flex items-center justify-between font-semibold">
           <span>{t('p.sim')}</span>
@@ -119,11 +122,11 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
             checked={useSim}
             onChange={(e) => {
               setUseSim(e.target.checked);
-              localStorage.setItem('rt.sim', e.target.checked ? '1' : '0');
+              setSimulatorPreferred(e.target.checked);
             }}
           />
         </label>
-        {useSim ? (
+        {useSim && (
           <div className="flex gap-2">
             {[1, 5, 20].map((s) => (
               <button key={s} onClick={() => setSimSpeed(s)} className={`flex-1 rounded-lg py-2 font-bold ${simSpeed === s ? 'bg-amber-400 text-slate-950' : 'bg-slate-800'}`}>
@@ -131,10 +134,9 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
               </button>
             ))}
           </div>
-        ) : (
-          <div className="text-sm text-slate-400">{t('p.gpsNote')}</div>
         )}
       </Card>
+      )}
 
       <button className={`${btnGhost} w-full`} onClick={() => start(null)}>{t('p.startFree')}</button>
 

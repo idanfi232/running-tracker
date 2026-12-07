@@ -71,7 +71,10 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
           <button className="w-full text-start" onClick={() => onOpen(r.id)}>
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold">{nameOf(r)}</span>
-              <CategoryBadge category={r.category} />
+              <span className="flex items-center gap-2">
+                {r.simulated && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
+                <CategoryBadge category={r.category} />
+              </span>
             </div>
             <div className="text-sm text-slate-400">{new Date(r.startedAt).toLocaleString(locale)}</div>
             <div className="mt-1 flex gap-4 text-sm tabular-nums">

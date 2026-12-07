@@ -105,6 +105,8 @@ export interface RunRecord {
   kmSplits: KmSplit[];
   stepSummaries: ExecutedStepSummary[];
   trackPoints: GpsPoint[];
+  /** True when recorded with the GPS simulator (never mixed up with real runs). */
+  simulated?: boolean;
 }
 
 /** A flattened, executable step. */

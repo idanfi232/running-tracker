@@ -2,6 +2,9 @@ export type Lang = 'he' | 'en';
 
 const he = {
   navWorkouts: 'אימונים',
+  'p.sim': 'סימולטור (ללא GPS)',
+  'dev.title': 'אפשרויות מפתח',
+  'dev.sim': 'הצג מצב סימולטור במסך האימונים',
   'fin.title': 'לסיים את הריצה?',
   'fin.msg': 'אפשר לשמור אותה בהיסטוריה או למחוק.',
   'fin.done.title': 'האימון הושלם!',
@@ -142,8 +145,6 @@ const he = {
   'p.edit': 'עריכת אימון',
   'p.new': 'אימון חדש',
   'p.newBtn': '+ חדש',
-  'p.sim': 'סימולטור (ללא GPS)',
-  'p.gpsNote': 'משתמש ב-GPS אמיתי — דורש HTTPS (או localhost) והרשאת מיקום.',
   'p.startFree': 'התחל ריצה חופשית',
   'p.steps': 'שלבים',
   'p.start': 'התחל',
@@ -200,6 +201,9 @@ export type StringKey = keyof typeof he;
 
 const en: Record<StringKey, string> = {
   navWorkouts: 'Workouts',
+  'p.sim': 'Simulator (no GPS needed)',
+  'dev.title': 'Developer options',
+  'dev.sim': 'Show simulator mode on the Workouts screen',
   'fin.title': 'Finish this run?',
   'fin.msg': 'You can save it to your history or discard it.',
   'fin.done.title': 'Workout complete!',
@@ -340,8 +344,6 @@ const en: Record<StringKey, string> = {
   'p.edit': 'Edit workout',
   'p.new': 'New workout',
   'p.newBtn': '+ New',
-  'p.sim': 'Simulator (no GPS needed)',
-  'p.gpsNote': 'Uses real GPS — needs HTTPS (or localhost) and location permission.',
   'p.startFree': 'Start free run',
   'p.steps': 'steps',
   'p.start': 'Start',

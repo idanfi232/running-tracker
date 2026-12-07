@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { authErrorKey, useAuth } from '../auth/AuthProvider';
 import { Card, ConfirmDialog, Toast, btnGhost, btnPrimary } from '../components/ui';
 import { useI18n } from '../i18n';
+import { isDevMode, setDevMode } from '../dev';
 import { deleteCloudData, getSyncStatus, subscribeSyncStatus, type SyncStatus } from '../sync/cloud';
 
 export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
@@ -10,6 +11,8 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
   const [status, setStatus] = useState<SyncStatus>(getSyncStatus());
   const [confirmDel, setConfirmDel] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [devOpen, setDevOpen] = useState(false);
+  const [dev, setDev] = useState(isDevMode());
 
   useEffect(() => subscribeSyncStatus(() => setStatus(getSyncStatus())), []);
   const flash = (m: string) => {
@@ -51,6 +54,26 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
           </button>
         </>
       )}
+
+      <div className="pt-6">
+        <button className="text-xs text-slate-500 underline" onClick={() => setDevOpen(!devOpen)}>
+          {t('dev.title')}
+        </button>
+        {devOpen && (
+          <label className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-slate-900 p-3 text-sm">
+            <span>{t('dev.sim')}</span>
+            <input
+              type="checkbox"
+              className="h-5 w-5 accent-amber-400"
+              checked={dev}
+              onChange={(e) => {
+                setDevMode(e.target.checked);
+                setDev(e.target.checked);
+              }}
+            />
+          </label>
+        )}
+      </div>
 
       {confirmDel && user && (
         <ConfirmDialog

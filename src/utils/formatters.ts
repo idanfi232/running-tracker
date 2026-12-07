@@ -31,6 +31,6 @@ export function formatKm(meters: number, decimals = 2): string {
   return (meters / 1000).toFixed(decimals);
 }
 
-export function formatMeters(meters: number): string {
-  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+export function formatMeters(meters: number, km = 'km', m = 'm'): string {
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} ${km}` : `${Math.round(meters)} ${m}`;
 }

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, CategoryBadge, Card } from '../components/ui';
+import { CATEGORIES, CategoryBadge, Card, Ltr } from '../components/ui';
 import { deleteRun, listRuns } from '../db/database';
+import { displayPlanName, useI18n } from '../i18n';
 import type { RunRecord, WorkoutCategory } from '../types/workout';
 import { formatDuration, formatKm, formatPace } from '../utils/formatters';
 
 export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }) {
+  const { t, locale } = useI18n();
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [cat, setCat] = useState<WorkoutCategory | 'all'>('all');
   const [plan, setPlan] = useState('all');
@@ -14,38 +16,49 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
     void refresh();
   }, []);
 
-  const planNames = useMemo(() => [...new Set(runs.map((r) => r.planName))], [runs]);
-  const shown = runs.filter((r) => (cat === 'all' || r.category === cat) && (plan === 'all' || r.planName === plan));
+  // Group by the displayed (localised) workout name so the filter reads naturally.
+  const nameOf = (r: RunRecord) => (r.planId ? displayPlanName(t, r.planId, r.planName) : t('freeRun'));
+  const planNames = useMemo(() => [...new Set(runs.map(nameOf))], [runs, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = runs.filter((r) => (cat === 'all' || r.category === cat) && (plan === 'all' || nameOf(r) === plan));
   const chip = (active: boolean) =>
     `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`;
 
   return (
     <div className="mx-auto max-w-md space-y-3 p-4 pb-24">
-      <h1 className="text-2xl font-bold">History</h1>
+      <h1 className="text-2xl font-bold">{t('h.title')}</h1>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
         {(['all', ...CATEGORIES] as const).map((c) => (
-          <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>{c}</button>
+          <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>
+            {c === 'all' ? t('h.all') : t(`cat.${c}`)}
+          </button>
         ))}
       </div>
       <select className="w-full rounded-lg bg-slate-800 px-3 py-2" value={plan} onChange={(e) => setPlan(e.target.value)}>
-        <option value="all">All workouts</option>
-        {planNames.map((n) => <option key={n}>{n}</option>)}
+        <option value="all">{t('h.allWorkouts')}</option>
+        {planNames.map((n) => (
+          <option key={n}>{n}</option>
+        ))}
       </select>
 
       {plan !== 'all' && shown.length > 1 && (
         <Card>
-          <h2 className="mb-2 font-bold">Compare — {plan}</h2>
+          <h2 className="mb-2 font-bold">{t('h.compare', { name: plan })}</h2>
           <table className="w-full text-sm tabular-nums">
-            <thead className="text-left text-xs uppercase text-slate-400">
-              <tr><th>Date</th><th>Km</th><th>Time</th><th>Avg</th></tr>
+            <thead className="text-xs uppercase text-slate-400">
+              <tr>
+                <th className="text-start">{t('th.date')}</th>
+                <th className="text-start">{t('unit.km')}</th>
+                <th className="text-start">{t('th.time')}</th>
+                <th className="text-start">{t('th.avg')}</th>
+              </tr>
             </thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id} className="border-t border-slate-800">
-                  <td className="py-1.5">{new Date(r.startedAt).toLocaleDateString()}</td>
-                  <td>{formatKm(r.totalDistanceMeters)}</td>
-                  <td>{formatDuration(r.totalDurationSeconds)}</td>
-                  <td>{formatPace(r.avgPaceSecPerKm)}</td>
+                  <td className="py-1.5">{new Date(r.startedAt).toLocaleDateString(locale)}</td>
+                  <td><Ltr>{formatKm(r.totalDistanceMeters)}</Ltr></td>
+                  <td><Ltr>{formatDuration(r.totalDurationSeconds)}</Ltr></td>
+                  <td><Ltr>{formatPace(r.avgPaceSecPerKm)}</Ltr></td>
                 </tr>
               ))}
             </tbody>
@@ -53,31 +66,31 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
         </Card>
       )}
 
-      {shown.length === 0 && <div className="py-10 text-center text-slate-400">No runs yet.</div>}
+      {shown.length === 0 && <div className="py-10 text-center text-slate-400">{t('h.none')}</div>}
       {shown.map((r) => (
         <Card key={r.id} className="space-y-1">
-          <button className="w-full text-left" onClick={() => onOpen(r.id)}>
+          <button className="w-full text-start" onClick={() => onOpen(r.id)}>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold">{r.planName}</span>
+              <span className="font-bold">{nameOf(r)}</span>
               <CategoryBadge category={r.category} />
             </div>
-            <div className="text-sm text-slate-400">{new Date(r.startedAt).toLocaleString()}</div>
+            <div className="text-sm text-slate-400">{new Date(r.startedAt).toLocaleString(locale)}</div>
             <div className="mt-1 flex gap-4 text-sm tabular-nums">
-              <span>{formatKm(r.totalDistanceMeters)} km</span>
-              <span>{formatDuration(r.totalDurationSeconds)}</span>
-              <span>{formatPace(r.avgPaceSecPerKm)} /km</span>
+              <span><Ltr>{formatKm(r.totalDistanceMeters)}</Ltr> {t('unit.km')}</span>
+              <Ltr>{formatDuration(r.totalDurationSeconds)}</Ltr>
+              <span><Ltr>{formatPace(r.avgPaceSecPerKm)}</Ltr> {t('unit.perKm')}</span>
             </div>
           </button>
           <button
             className="text-xs text-slate-500 underline"
             onClick={async () => {
-              if (confirm('Delete this run?')) {
+              if (confirm(t('h.confirm'))) {
                 await deleteRun(r.id);
                 void refresh();
               }
             }}
           >
-            Delete
+            {t('h.delete')}
           </button>
         </Card>
       ))}

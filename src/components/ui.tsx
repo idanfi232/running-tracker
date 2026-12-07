@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '../i18n';
 import type { StepKind, WorkoutCategory } from '../types/workout';
 
 export const CATEGORIES: WorkoutCategory[] = ['volume', 'tempo', 'intervals', 'recovery', 'race'];
@@ -11,19 +12,25 @@ const CAT_STYLE: Record<WorkoutCategory, string> = {
   race: 'bg-violet-500/20 text-violet-300',
 };
 
+/** Keeps numbers, signs and times left-to-right inside RTL text. */
+export function Ltr({ children }: { children: ReactNode }) {
+  return <bdi dir="ltr">{children}</bdi>;
+}
+
 export function CategoryBadge({ category }: { category: WorkoutCategory }) {
+  const { t } = useI18n();
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${CAT_STYLE[category]}`}>
-      {category}
+      {t(`cat.${category}`)}
     </span>
   );
 }
 
-export const STEP_STYLE: Record<StepKind, { label: string; text: string; bg: string; bar: string; hex: string }> = {
-  warmup: { label: 'WARM-UP', text: 'text-amber-300', bg: 'bg-amber-500/15', bar: 'bg-amber-400', hex: '#fbbf24' },
-  work: { label: 'FAST', text: 'text-rose-300', bg: 'bg-rose-500/15', bar: 'bg-rose-500', hex: '#f43f5e' },
-  rest: { label: 'REST', text: 'text-sky-300', bg: 'bg-sky-500/15', bar: 'bg-sky-400', hex: '#38bdf8' },
-  cooldown: { label: 'COOL-DOWN', text: 'text-violet-300', bg: 'bg-violet-500/15', bar: 'bg-violet-400', hex: '#a78bfa' },
+export const STEP_STYLE: Record<StepKind, { text: string; bg: string; bar: string; hex: string }> = {
+  warmup: { text: 'text-amber-300', bg: 'bg-amber-500/15', bar: 'bg-amber-400', hex: '#fbbf24' },
+  work: { text: 'text-rose-300', bg: 'bg-rose-500/15', bar: 'bg-rose-500', hex: '#f43f5e' },
+  rest: { text: 'text-sky-300', bg: 'bg-sky-500/15', bar: 'bg-sky-400', hex: '#38bdf8' },
+  cooldown: { text: 'text-violet-300', bg: 'bg-violet-500/15', bar: 'bg-violet-400', hex: '#a78bfa' },
 };
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -35,8 +42,8 @@ export function Stat({ label, value, unit, big = false }: { label: string; value
     <div>
       <div className="text-xs uppercase tracking-wide text-slate-400">{label}</div>
       <div className={`font-bold tabular-nums leading-tight ${big ? 'text-5xl' : 'text-xl'}`}>
-        {value}
-        {unit && <span className="ml-1 text-sm font-medium text-slate-400">{unit}</span>}
+        <Ltr>{value}</Ltr>
+        {unit && <span className="ms-1 text-sm font-medium text-slate-400">{unit}</span>}
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import type { Lang } from '../i18n/strings';
+
 export type AudioMode = 'silent' | 'chime' | 'voice';
 
 /** Web Audio chime followed by a queued speechSynthesis utterance. */
@@ -48,7 +50,7 @@ class AudioAlerts {
     });
   }
 
-  announce(text: string | null) {
+  announce(text: string | null, lang: Lang = 'en') {
     if (!text || this.mode === 'silent') return;
     this.chime();
     if (this.mode !== 'voice' || !('speechSynthesis' in window)) return;
@@ -56,7 +58,7 @@ class AudioAlerts {
     // Keep the queue short so alerts never pile up behind stale ones.
     if (synth.pending) synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
+    u.lang = lang === 'he' ? 'he-IL' : 'en-US';
     u.rate = 1.05;
     setTimeout(() => synth.speak(u), 320);
   }

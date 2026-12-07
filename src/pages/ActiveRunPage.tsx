@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { ActiveStepCard, GpsBadge, MetricsGrid } from '../components/run/LiveHud';
 import { CategoryBadge, btnDanger, btnGhost, btnPrimary } from '../components/ui';
+import { displayPlanName, useI18n } from '../i18n';
 import { audio, type AudioMode } from '../engine/audioAlerts';
 import { useRunSession, type RunMode } from '../hooks/useRunSession';
 import { useWakeLock } from '../hooks/useWakeLock';
 import type { RunRecord, WorkoutPlan } from '../types/workout';
 
 const NEXT_MODE: Record<AudioMode, AudioMode> = { voice: 'chime', chime: 'silent', silent: 'voice' };
-const MODE_LABEL: Record<AudioMode, string> = { voice: '🔊 Voice', chime: '🔔 Chime', silent: '🔇 Mute' };
 
 interface Props {
   plan: WorkoutPlan | null;
@@ -18,6 +18,7 @@ interface Props {
 }
 
 export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: Props) {
+  const { t } = useI18n();
   const [simSpeed, setSimSpeed] = useState(initialSpeed);
   const [audioMode, setAudioMode] = useState<AudioMode>(audio.mode);
   const [confirmFinish, setConfirmFinish] = useState(false);
@@ -42,11 +43,11 @@ export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFi
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-3 p-3 pb-6">
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-lg font-bold">{plan?.name ?? 'Free Run'}</div>
+          <div className="truncate text-lg font-bold">{plan ? displayPlanName(t, plan.id, plan.name) : t('freeRun')}</div>
           <div className="flex items-center gap-2">
             <CategoryBadge category={category} />
             <GpsBadge accuracy={gpsAcc} />
-            {mode === 'sim' && <span className="text-xs font-bold text-amber-300">SIM</span>}
+            {mode === 'sim' && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
           </div>
         </div>
         <button
@@ -57,7 +58,7 @@ export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFi
             setAudioMode(m);
           }}
         >
-          {MODE_LABEL[audioMode]}
+          {t(`audio.${audioMode}`)}
         </button>
       </header>
 
@@ -74,7 +75,7 @@ export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFi
 
       {mode === 'sim' && (
         <div className="flex items-center gap-2 rounded-xl bg-slate-900 p-2 text-sm">
-          <span className="px-2 text-slate-400">Sim speed</span>
+          <span className="px-2 text-slate-400">{t('simSpeed')}</span>
           {[1, 5, 20].map((s) => (
             <button
               key={s}
@@ -89,17 +90,17 @@ export default function ActiveRunPage({ plan, mode, simSpeed: initialSpeed, onFi
 
       <div className="mt-auto grid grid-cols-3 gap-2">
         <button className={paused ? btnPrimary : btnGhost} onClick={paused ? session.resume : session.pause}>
-          {paused ? 'Resume' : 'Pause'}
+          {paused ? t('resume') : t('pause')}
         </button>
         <button className={btnGhost} onClick={session.skip} disabled={!snap.step || paused}>
-          Next step
+          {t('nextStep')}
         </button>
         <button className={confirmFinish ? btnDanger : btnGhost} onClick={finishTap}>
-          {confirmFinish ? 'Tap again' : 'Finish'}
+          {confirmFinish ? t('tapAgain') : t('finish')}
         </button>
       </div>
       <button className="text-center text-sm text-slate-500 underline" onClick={onAbort}>
-        Discard run
+        {t('discard')}
       </button>
     </div>
   );

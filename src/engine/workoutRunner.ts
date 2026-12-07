@@ -329,7 +329,7 @@ export class WorkoutRunner {
     return {
       id: this.id,
       planId: this.plan?.id,
-      planName: this.plan?.name ?? 'Free Run',
+      planName: this.plan?.name ?? 'Free Run', // English data; UI localises when planId is absent
       category: (this.plan?.category ?? 'volume') as WorkoutCategory,
       startedAt: new Date(this.startedAtMs).toISOString(),
       finishedAt: new Date(this.finishedAtMs || this.startedAtMs + this.elapsedMs).toISOString(),

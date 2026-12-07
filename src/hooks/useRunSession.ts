@@ -4,6 +4,7 @@ import { GpsSimulator } from '../engine/simulator';
 import { announcementFor } from '../engine/announcements';
 import { audio } from '../engine/audioAlerts';
 import type { RunRecord, WorkoutPlan } from '../types/workout';
+import { useI18n } from '../i18n';
 
 export type RunMode = 'gps' | 'sim';
 
@@ -15,6 +16,9 @@ interface Options {
 }
 
 export function useRunSession({ plan, mode, simSpeed, onFinished }: Options) {
+  const { lang } = useI18n();
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const [runner] = useState(() => new WorkoutRunner({ plan }));
   const [snap, setSnap] = useState<RunSnapshot>(() => runner.snapshot());
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -32,9 +36,9 @@ export function useRunSession({ plan, mode, simSpeed, onFinished }: Options) {
   const handle = useCallback(
     (events: RunEvent[]) => {
       for (const ev of events) {
-        const text = announcementFor(ev);
+        const text = announcementFor(ev, langRef.current);
         if (text) {
-          audio.announce(text);
+          audio.announce(text, langRef.current);
           setLastAnnouncement(text);
         }
       }

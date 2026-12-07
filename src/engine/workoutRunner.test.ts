@@ -190,10 +190,19 @@ describe('announcements', () => {
   it('speaks step changes and km alerts', () => {
     const runner = new WorkoutRunner({ plan: intervals, id: 't7' });
     const events = runAll(runner, new GpsSimulator(T0 - 1000, { speedAt: () => 4 }));
-    const texts = events.map(announcementFor).filter(Boolean) as string[];
+    const texts = events.map((e) => announcementFor(e, 'en')).filter(Boolean) as string[];
     expect(texts.some((t) => t.includes('Rep 2 of 5, 1 kilometer fast'))).toBe(true);
     expect(texts.some((t) => t.includes('Starting 100 meters rest'))).toBe(true);
     expect(texts.some((t) => t.includes('4 minutes 10 seconds'))).toBe(true);
     expect(texts[texts.length - 1]).toContain('Workout complete');
+  });
+  it('speaks Hebrew when asked', () => {
+    const runner = new WorkoutRunner({ plan: intervals, id: 't8' });
+    const events = runAll(runner, new GpsSimulator(T0 - 1000, { speedAt: () => 4 }));
+    const texts = events.map((e) => announcementFor(e, 'he')).filter(Boolean) as string[];
+    expect(texts.some((t) => t.includes('חזרה 2 מתוך 5, קילומטר אחד מהר'))).toBe(true);
+    expect(texts.some((t) => t.includes('100 מטרים'))).toBe(true);
+    expect(texts.some((t) => t.includes('4 דקות ו10 שניות'))).toBe(true);
+    expect(texts[texts.length - 1]).toContain('האימון הסתיים');
   });
 });

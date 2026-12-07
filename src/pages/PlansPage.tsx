@@ -3,6 +3,7 @@ import PlanForm from '../components/plan/PlanForm';
 import { CategoryBadge, Card, btnGhost, btnPrimary } from '../components/ui';
 import { deletePlan, listPlans, savePlan } from '../db/database';
 import { audio } from '../engine/audioAlerts';
+import { displayPlanName, useI18n, type TFn } from '../i18n';
 import { flattenPlan } from '../engine/flattenPlan';
 import type { RunMode } from '../hooks/useRunSession';
 import type { WorkoutPlan } from '../types/workout';
@@ -31,17 +32,20 @@ const blankPlan = (): WorkoutPlan => {
   };
 };
 
-function describe(p: WorkoutPlan): string {
-  const t = (type: string, v: number) => (type === 'distance' ? formatMeters(v) : `${v}s`);
+function describe(p: WorkoutPlan, t: TFn, arrow: string): string {
+  const f = (type: string, v: number) =>
+    type === 'distance' ? formatMeters(v, t('unit.km'), t('unit.m')) : `${v}${t('unit.sec')}`;
   const parts: string[] = [];
-  if (p.warmup.enabled) parts.push(`${t(p.warmup.targetType, p.warmup.targetValue)} warm-up`);
-  const rest = p.rest.enabled && p.repetitions > 1 ? ` + ${t(p.rest.targetType, p.rest.targetValue)} rest` : '';
-  parts.push(`${p.repetitions}× (${t(p.work.targetType, p.work.targetValue)}${rest})`);
-  if (p.cooldown.enabled) parts.push(`${t(p.cooldown.targetType, p.cooldown.targetValue)} cool-down`);
-  return parts.join(' → ');
+  if (p.warmup.enabled) parts.push(`${f(p.warmup.targetType, p.warmup.targetValue)} ${t('p.warmupWord')}`);
+  const rest = p.rest.enabled && p.repetitions > 1 ? ` + ${f(p.rest.targetType, p.rest.targetValue)} ${t('p.restWord')}` : '';
+  parts.push(`${p.repetitions}× (${f(p.work.targetType, p.work.targetValue)}${rest})`);
+  if (p.cooldown.enabled) parts.push(`${f(p.cooldown.targetType, p.cooldown.targetValue)} ${t('p.cooldownWord')}`);
+  return parts.join(arrow);
 }
 
 export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => void }) {
+  const { t, lang } = useI18n();
+  const arrow = lang === 'he' ? ' ← ' : ' → ';
   const [plans, setPlans] = useState<WorkoutPlan[]>([]);
   const [editing, setEditing] = useState<WorkoutPlan | null>(null);
   const [useSim, setUseSim] = useState(() => localStorage.getItem('rt.sim') !== '0');
@@ -60,7 +64,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
   if (editing) {
     return (
       <div className="mx-auto max-w-md p-4 pb-24">
-        <h1 className="mb-4 text-2xl font-bold">{editing.name ? 'Edit workout' : 'New workout'}</h1>
+        <h1 className="mb-4 text-2xl font-bold">{editing.name ? t('p.edit') : t('p.new')}</h1>
         <PlanForm
           initial={editing}
           onCancel={() => setEditing(null)}
@@ -77,13 +81,13 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
   return (
     <div className="mx-auto max-w-md space-y-3 p-4 pb-24">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Workouts</h1>
-        <button className={btnPrimary} onClick={() => setEditing(blankPlan())}>+ New</button>
+        <h1 className="text-2xl font-bold">{t('p.title')}</h1>
+        <button className={btnPrimary} onClick={() => setEditing(blankPlan())}>{t('p.newBtn')}</button>
       </div>
 
       <Card className="space-y-2">
         <label className="flex items-center justify-between font-semibold">
-          <span>Simulator (no GPS needed)</span>
+          <span>{t('p.sim')}</span>
           <input
             type="checkbox"
             className="h-6 w-6 accent-amber-400"
@@ -103,37 +107,37 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
             ))}
           </div>
         ) : (
-          <div className="text-sm text-slate-400">Uses real GPS — needs HTTPS (or localhost) and location permission.</div>
+          <div className="text-sm text-slate-400">{t('p.gpsNote')}</div>
         )}
       </Card>
 
-      <button className={`${btnGhost} w-full`} onClick={() => start(null)}>Start free run</button>
+      <button className={`${btnGhost} w-full`} onClick={() => start(null)}>{t('p.startFree')}</button>
 
       {plans.map((p) => (
         <Card key={p.id} className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <div className="text-lg font-bold">{p.name}</div>
+            <div className="text-lg font-bold">{displayPlanName(t, p.id, p.name)}</div>
             <CategoryBadge category={p.category} />
           </div>
-          <div className="text-sm text-slate-400">{describe(p)}</div>
-          <div className="text-xs text-slate-500">{flattenPlan(p).length} steps</div>
+          <div className="text-sm text-slate-400">{describe(p, t, arrow)}</div>
+          <div className="text-xs text-slate-500">{flattenPlan(p).length} {t('p.steps')}</div>
           <div className="flex gap-2">
-            <button className={`${btnPrimary} flex-1`} onClick={() => start(p)}>Start</button>
-            <button className={btnGhost} onClick={() => setEditing(p)}>Edit</button>
+            <button className={`${btnPrimary} flex-1`} onClick={() => start(p)}>{t('p.start')}</button>
+            <button className={btnGhost} onClick={() => setEditing({ ...p, name: displayPlanName(t, p.id, p.name) })}>{t('p.editBtn')}</button>
             <button
               className={btnGhost}
               onClick={async () => {
                 const now = new Date().toISOString();
-                await savePlan({ ...p, id: crypto.randomUUID(), name: `${p.name} (copy)`, createdAt: now, updatedAt: now });
+                await savePlan({ ...p, id: crypto.randomUUID(), name: `${displayPlanName(t, p.id, p.name)} (${t('p.copySuffix')})`, createdAt: now, updatedAt: now });
                 void refresh();
               }}
             >
-              Copy
+              {t('p.copy')}
             </button>
             <button
               className={btnGhost}
               onClick={async () => {
-                if (confirm(`Delete "${p.name}"?`)) {
+                if (confirm(t('p.confirmDelete', { name: displayPlanName(t, p.id, p.name) }))) {
                   await deletePlan(p.id);
                   void refresh();
                 }

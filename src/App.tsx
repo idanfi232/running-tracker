@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import BottomNav, { type Tab } from './components/layout/BottomNav';
 import { saveRun, seedIfEmpty } from './db/database';
+import { useI18n } from './i18n';
 import ActiveRunPage from './pages/ActiveRunPage';
 import HistoryPage from './pages/HistoryPage';
 import PlansPage, { type StartRequest } from './pages/PlansPage';
@@ -12,6 +13,7 @@ type View =
   | { name: 'detail'; id: string };
 
 export default function App() {
+  const { t } = useI18n();
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>('plans');
   const [view, setView] = useState<View>({ name: 'tabs' });
@@ -20,7 +22,7 @@ export default function App() {
     void seedIfEmpty().then(() => setReady(true));
   }, []);
 
-  if (!ready) return <div className="p-6 text-slate-400">Loading…</div>;
+  if (!ready) return <div className="p-6 text-slate-400">{t('loading')}</div>;
 
   if (view.name === 'run') {
     return (

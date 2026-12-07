@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
 import type { GpsPoint } from '../../types/workout';
-import { TILE_ATTRIBUTION, TILE_URL } from './mapCommon';
+import { MAP_DARKEN_CLASS, TILE_ATTRIBUTION, TILE_URL } from './mapCommon';
 
 /** Map shown during a run: follows the runner and extends the route as GPS points arrive. */
 export default function LiveMap({ getPoints }: { getPoints: () => GpsPoint[] }) {
@@ -17,7 +17,7 @@ export default function LiveMap({ getPoints }: { getPoints: () => GpsPoint[] }) 
     const el = ref.current;
     if (!el) return;
     const map = L.map(el, { preferCanvas: true, zoomControl: false, attributionControl: true }).setView([32.08, 34.78], 15);
-    L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
+    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
     const line = L.polyline([], { color: '#34d399', weight: 5, opacity: 0.95, lineCap: 'round' }).addTo(map);
     let me: L.CircleMarker | null = null;
     let drawn = 0;
@@ -50,7 +50,7 @@ export default function LiveMap({ getPoints }: { getPoints: () => GpsPoint[] }) 
   }, []);
 
   return (
-    <div className="relative isolate h-56 w-full overflow-hidden rounded-2xl bg-slate-900" dir="ltr">
+    <div className={`relative isolate h-56 w-full overflow-hidden rounded-2xl bg-slate-900 ${MAP_DARKEN_CLASS}`} dir="ltr">
       <div ref={ref} className="h-full w-full" />
       {!hasFix && (
         <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center bg-slate-950/60 text-sm font-semibold text-slate-200">

@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import type { RunRecord } from '../../types/workout';
 import { STEP_STYLE } from '../ui';
-import { TILE_ATTRIBUTION, TILE_URL, routeSegments } from './mapCommon';
+import { MAP_DARKEN_CLASS, TILE_ATTRIBUTION, TILE_URL, routeSegments } from './mapCommon';
 
 /** Real map with the finished route drawn on top, coloured by step type. */
 export default function RunMapLeaflet({ run, onFail }: { run: RunRecord; onFail: () => void }) {
@@ -18,7 +18,7 @@ export default function RunMapLeaflet({ run, onFail }: { run: RunRecord; onFail:
 
     let loaded = 0;
     let errors = 0;
-    const tiles = L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
+    const tiles = L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
     tiles.on('tileload', () => loaded++);
     tiles.on('tileerror', () => {
       errors++;
@@ -47,5 +47,5 @@ export default function RunMapLeaflet({ run, onFail }: { run: RunRecord; onFail:
   }, [run]);
 
   // isolate: keep Leaflet's internal z-indexes below dialogs, toasts and the nav bar
-  return <div ref={ref} dir="ltr" className="isolate h-72 w-full overflow-hidden rounded-2xl bg-slate-900" />;
+  return <div ref={ref} dir="ltr" className={`isolate h-72 w-full overflow-hidden rounded-2xl bg-slate-900 ${MAP_DARKEN_CLASS}`} />;
 }

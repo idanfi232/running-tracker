@@ -39,11 +39,23 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 }
 
 /** A stat in its own tile ("cube") with a clear, larger label. */
-export function Stat({ label, value, unit, big = false }: { label: string; value: string; unit?: string; big?: boolean }) {
+export function Stat({
+  label,
+  value,
+  unit,
+  big = false,
+  compact = false,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  big?: boolean;
+  compact?: boolean;
+}) {
   return (
-    <div className="rounded-xl bg-slate-800/70 p-3 ring-1 ring-slate-700/60">
-      <div className="mb-1 text-sm font-semibold text-slate-300">{label}</div>
-      <div className={`font-bold tabular-nums leading-tight ${big ? 'text-4xl' : 'text-xl'}`}>
+    <div className={`rounded-xl bg-slate-800/70 ring-1 ring-slate-700/60 ${compact ? 'px-2.5 py-1.5' : 'p-3'}`}>
+      <div className={`font-semibold text-slate-300 ${compact ? 'text-xs' : 'mb-1 text-sm'}`}>{label}</div>
+      <div className={`font-bold tabular-nums leading-tight ${compact ? (big ? 'text-3xl' : 'text-lg') : big ? 'text-4xl' : 'text-xl'}`}>
         <Ltr>{value}</Ltr>
         {unit && <span className="ms-1 text-sm font-medium text-slate-400">{unit}</span>}
       </div>

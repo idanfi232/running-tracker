@@ -32,4 +32,5 @@ export function useSetting<T extends string>(key: string, def: T): [T, (v: T) =>
 }
 
 export const MAP_MODE_KEY = 'rt.mapMode'; // 'real' (default) | 'simple' (no map tiles, works offline)
-export const LIVE_MAP_KEY = 'rt.liveMap'; // 'on' | 'off' (default off: saves battery and data)
+export const LIVE_MAP_KEY = 'rt.liveMap'; // 'on' (default) | 'off'; only used when the map mode is 'real'
+export const LIVE_MAP_DEFAULT: Toggle = 'on';

@@ -3,7 +3,7 @@ import { authErrorKey, useAuth } from '../auth/AuthProvider';
 import { Card, ConfirmDialog, Toast, btnGhost, btnPrimary } from '../components/ui';
 import { useI18n } from '../i18n';
 import { isDevMode, setDevMode } from '../dev';
-import { LIVE_MAP_KEY, MAP_MODE_KEY, useSetting, type MapMode, type Toggle } from '../settings';
+import { LIVE_MAP_DEFAULT, LIVE_MAP_KEY, MAP_MODE_KEY, useSetting, type MapMode, type Toggle } from '../settings';
 import { deleteCloudData, getSyncStatus, subscribeSyncStatus, type SyncStatus } from '../sync/cloud';
 
 export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
@@ -13,7 +13,7 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
   const [confirmDel, setConfirmDel] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [mapMode, setMapMode] = useSetting<MapMode>(MAP_MODE_KEY, 'real');
-  const [liveMap, setLiveMap] = useSetting<Toggle>(LIVE_MAP_KEY, 'off');
+  const [liveMap, setLiveMap] = useSetting<Toggle>(LIVE_MAP_KEY, LIVE_MAP_DEFAULT);
   const [devOpen, setDevOpen] = useState(false);
   const [dev, setDev] = useState(isDevMode());
 

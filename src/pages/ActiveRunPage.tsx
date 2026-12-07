@@ -1,11 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ActiveStepCard, GpsBadge, MetricsGrid } from '../components/run/LiveHud';
-import { CategoryBadge, FinishDialog, btnGhost, btnPrimary } from '../components/ui';
+import { CategoryBadge, FinishDialog, btnGhost } from '../components/ui';
 import { displayPlanName, useI18n } from '../i18n';
 import { audio, type AudioMode } from '../engine/audioAlerts';
 import { useRunSession, type RunMode } from '../hooks/useRunSession';
 import { useWakeLock } from '../hooks/useWakeLock';
-import { LIVE_MAP_KEY, MAP_MODE_KEY, useSetting, type MapMode, type Toggle } from '../settings';
+import { LIVE_MAP_DEFAULT, LIVE_MAP_KEY, MAP_MODE_KEY, useSetting, type MapMode, type Toggle } from '../settings';
 import type { RunRecord, WorkoutPlan } from '../types/workout';
 
 const LiveMap = lazy(() => import('../components/map/LiveMap'));
@@ -41,7 +41,7 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
   });
   const { snap } = session;
   const [mapMode] = useSetting<MapMode>(MAP_MODE_KEY, 'real');
-  const [liveMap, setLiveMap] = useSetting<Toggle>(LIVE_MAP_KEY, 'off');
+  const [liveMap, setLiveMap] = useSetting<Toggle>(LIVE_MAP_KEY, LIVE_MAP_DEFAULT);
   const showLiveMap = mapMode === 'real' && liveMap === 'on';
   useWakeLock(snap.state === 'running' || snap.state === 'paused');
 
@@ -67,81 +67,93 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
     if (!pausedBefore.current) session.resume();
   };
 
+  const compact = showLiveMap;
+  const small = 'rounded-lg px-2.5 py-1 text-xs font-semibold';
+  const bar = 'rounded-lg py-2 text-sm font-semibold active:scale-95 transition disabled:opacity-40';
+
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-3 p-3 pb-6">
-      <header className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="truncate text-lg font-bold">{plan ? displayPlanName(t, plan.id, plan.name) : t('freeRun')}</div>
-          <div className="flex items-center gap-2">
-            <CategoryBadge category={category} />
-            <GpsBadge accuracy={gpsAcc} />
-            {mode === 'sim' && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
+    <div className="mx-auto flex h-[100dvh] max-w-md flex-col">
+      {/* Scrollable content: step + numbers first, then the map fills the rest */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+        <header className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="truncate text-base font-bold">{plan ? displayPlanName(t, plan.id, plan.name) : t('freeRun')}</div>
+            <div className="flex items-center gap-2">
+              <CategoryBadge category={category} />
+              <GpsBadge accuracy={gpsAcc} />
+              {mode === 'sim' && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
+            </div>
           </div>
-        </div>
-        {mapMode === 'real' && (
-          <button
-            className={`rounded-lg px-3 py-2 text-sm font-semibold ${showLiveMap ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`}
-            aria-label={t('map.title')}
-            aria-pressed={showLiveMap}
-            onClick={() => setLiveMap(showLiveMap ? 'off' : 'on')}
-          >
-            🗺
-          </button>
-        )}
-        <button
-          className="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold"
-          onClick={() => {
-            const m = NEXT_MODE[audioMode];
-            audio.setMode(m);
-            setAudioMode(m);
-          }}
-        >
-          {t(`audio.${audioMode}`)}
-        </button>
-      </header>
-
-      {session.gpsError && (
-        <div className="rounded-xl bg-rose-500/20 p-3 text-sm text-rose-200">GPS: {session.gpsError}</div>
-      )}
-
-      <ActiveStepCard snap={snap} />
-      <MetricsGrid snap={snap} />
-
-      {showLiveMap && (
-        <Suspense fallback={null}>
-          <LiveMap getPoints={session.getTrack} />
-        </Suspense>
-      )}
-
-      {session.lastAnnouncement && (
-        <div className="rounded-xl bg-slate-900 px-3 py-2 text-sm text-slate-300">💬 {session.lastAnnouncement}</div>
-      )}
-
-      {mode === 'sim' && (
-        <div className="flex items-center gap-2 rounded-xl bg-slate-900 p-2 text-sm">
-          <span className="px-2 text-slate-400">{t('simSpeed')}</span>
-          {[1, 5, 20].map((s) => (
+          {mapMode === 'real' && (
             <button
-              key={s}
-              onClick={() => setSimSpeed(s)}
-              className={`flex-1 rounded-lg py-2 font-bold ${simSpeed === s ? 'bg-amber-400 text-slate-950' : 'bg-slate-800'}`}
+              className={`${small} ${showLiveMap ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`}
+              aria-label={t('map.title')}
+              aria-pressed={showLiveMap}
+              onClick={() => setLiveMap(showLiveMap ? 'off' : 'on')}
             >
-              {s}x
+              🗺
             </button>
-          ))}
-        </div>
-      )}
+          )}
+          <button
+            className={`${small} bg-slate-800`}
+            onClick={() => {
+              const m = NEXT_MODE[audioMode];
+              audio.setMode(m);
+              setAudioMode(m);
+            }}
+          >
+            {t(`audio.${audioMode}`)}
+          </button>
+        </header>
 
-      <div className="mt-auto grid grid-cols-3 gap-2">
-        <button className={paused ? btnPrimary : btnGhost} onClick={paused ? session.resume : session.pause}>
-          {paused ? t('resume') : t('pause')}
-        </button>
-        <button className={btnGhost} onClick={session.skip} disabled={!snap.step || paused}>
-          {t('nextStep')}
-        </button>
-        <button className={btnGhost} onClick={finishTap}>
-          {t('finish')}
-        </button>
+        {session.gpsError && (
+          <div className="rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs text-rose-200">GPS: {session.gpsError}</div>
+        )}
+
+        <ActiveStepCard snap={snap} compact={compact} />
+        <MetricsGrid snap={snap} compact={compact} />
+
+        {session.lastAnnouncement && (
+          <div className="truncate rounded-lg bg-slate-900 px-3 py-1 text-xs text-slate-300">💬 {session.lastAnnouncement}</div>
+        )}
+
+        {mode === 'sim' && (
+          <div className="flex items-center gap-2 rounded-lg bg-slate-900 p-1.5 text-xs">
+            <span className="px-1 text-slate-400">{t('simSpeed')}</span>
+            {[1, 5, 20].map((s) => (
+              <button
+                key={s}
+                onClick={() => setSimSpeed(s)}
+                className={`flex-1 rounded-md py-1 font-bold ${simSpeed === s ? 'bg-amber-400 text-slate-950' : 'bg-slate-800'}`}
+              >
+                {s}x
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showLiveMap && (
+          <div className="min-h-[170px] flex-1">
+            <Suspense fallback={null}>
+              <LiveMap getPoints={session.getTrack} />
+            </Suspense>
+          </div>
+        )}
+      </div>
+
+      {/* Controls stay pinned to the bottom */}
+      <div className="shrink-0 border-t border-slate-800 bg-slate-950 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+        <div className="grid grid-cols-3 gap-2">
+          <button className={`${bar} ${paused ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`} onClick={paused ? session.resume : session.pause}>
+            {paused ? t('resume') : t('pause')}
+          </button>
+          <button className={`${bar} bg-slate-800`} onClick={session.skip} disabled={!snap.step || paused}>
+            {t('nextStep')}
+          </button>
+          <button className={`${bar} bg-slate-800`} onClick={finishTap}>
+            {t('finish')}
+          </button>
+        </div>
       </div>
 
       {(finishAsk || pending) && (

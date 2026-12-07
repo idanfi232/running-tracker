@@ -2,6 +2,14 @@ export type Lang = 'he' | 'en';
 
 const he = {
   navWorkouts: 'אימונים',
+  'map.title': 'מפה',
+  'map.real': 'מפה אמיתית',
+  'map.realDesc': 'מציג את המסלול על גבי מפה (דורש אינטרנט).',
+  'map.simple': 'מסלול פשוט בלבד',
+  'map.simpleDesc': 'שרטוט המסלול בלי מפה. עובד גם בלי אינטרנט ולא צורך נתונים.',
+  'map.live': 'מפה חיה בזמן ריצה',
+  'map.liveDesc': 'מציג מפה במסך הריצה. צורך יותר סוללה ונתונים.',
+  'map.acquiring': 'ממתין ל-GPS…',
   'p.sim': 'סימולטור (ללא GPS)',
   'dev.title': 'אפשרויות מפתח',
   'dev.sim': 'הצג מצב סימולטור במסך האימונים',
@@ -201,6 +209,14 @@ export type StringKey = keyof typeof he;
 
 const en: Record<StringKey, string> = {
   navWorkouts: 'Workouts',
+  'map.title': 'Map',
+  'map.real': 'Real map',
+  'map.realDesc': 'Shows your route on a street map (needs internet).',
+  'map.simple': 'Simple route only',
+  'map.simpleDesc': 'Draws the route without a map. Works offline and uses no data.',
+  'map.live': 'Live map during a run',
+  'map.liveDesc': 'Shows a map on the run screen. Uses more battery and data.',
+  'map.acquiring': 'Waiting for GPS…',
   'p.sim': 'Simulator (no GPS needed)',
   'dev.title': 'Developer options',
   'dev.sim': 'Show simulator mode on the Workouts screen',

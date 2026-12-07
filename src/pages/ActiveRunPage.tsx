@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ActiveStepCard, GpsBadge, MetricsGrid } from '../components/run/LiveHud';
 import { CategoryBadge, FinishDialog, btnGhost, btnPrimary } from '../components/ui';
 import { displayPlanName, useI18n } from '../i18n';
 import { audio, type AudioMode } from '../engine/audioAlerts';
 import { useRunSession, type RunMode } from '../hooks/useRunSession';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { LIVE_MAP_KEY, MAP_MODE_KEY, useSetting, type MapMode, type Toggle } from '../settings';
 import type { RunRecord, WorkoutPlan } from '../types/workout';
+
+const LiveMap = lazy(() => import('../components/map/LiveMap'));
 
 const NEXT_MODE: Record<AudioMode, AudioMode> = { voice: 'chime', chime: 'silent', silent: 'voice' };
 
@@ -37,6 +40,9 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
     },
   });
   const { snap } = session;
+  const [mapMode] = useSetting<MapMode>(MAP_MODE_KEY, 'real');
+  const [liveMap, setLiveMap] = useSetting<Toggle>(LIVE_MAP_KEY, 'off');
+  const showLiveMap = mapMode === 'real' && liveMap === 'on';
   useWakeLock(snap.state === 'running' || snap.state === 'paused');
 
   const paused = snap.state === 'paused';
@@ -72,6 +78,16 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
             {mode === 'sim' && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
           </div>
         </div>
+        {mapMode === 'real' && (
+          <button
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${showLiveMap ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`}
+            aria-label={t('map.title')}
+            aria-pressed={showLiveMap}
+            onClick={() => setLiveMap(showLiveMap ? 'off' : 'on')}
+          >
+            🗺
+          </button>
+        )}
         <button
           className="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold"
           onClick={() => {
@@ -90,6 +106,12 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
 
       <ActiveStepCard snap={snap} />
       <MetricsGrid snap={snap} />
+
+      {showLiveMap && (
+        <Suspense fallback={null}>
+          <LiveMap getPoints={session.getTrack} />
+        </Suspense>
+      )}
 
       {session.lastAnnouncement && (
         <div className="rounded-xl bg-slate-900 px-3 py-2 text-sm text-slate-300">💬 {session.lastAnnouncement}</div>

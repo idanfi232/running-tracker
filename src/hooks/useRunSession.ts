@@ -123,5 +123,7 @@ export function useRunSession({ plan, mode, simSpeed, onFinished }: Options) {
     },
     skip: () => handle(runner.skipStep(now())),
     finish: () => handle(runner.finish(now())),
+    /** Live GPS track so far (for the live map). */
+    getTrack: () => runner.trackPoints,
   };
 }

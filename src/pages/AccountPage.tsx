@@ -3,6 +3,7 @@ import { authErrorKey, useAuth } from '../auth/AuthProvider';
 import { Card, ConfirmDialog, Toast, btnGhost, btnPrimary } from '../components/ui';
 import { useI18n } from '../i18n';
 import { isDevMode, setDevMode } from '../dev';
+import { LIVE_MAP_KEY, MAP_MODE_KEY, useSetting, type MapMode, type Toggle } from '../settings';
 import { deleteCloudData, getSyncStatus, subscribeSyncStatus, type SyncStatus } from '../sync/cloud';
 
 export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
@@ -11,6 +12,8 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
   const [status, setStatus] = useState<SyncStatus>(getSyncStatus());
   const [confirmDel, setConfirmDel] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [mapMode, setMapMode] = useSetting<MapMode>(MAP_MODE_KEY, 'real');
+  const [liveMap, setLiveMap] = useSetting<Toggle>(LIVE_MAP_KEY, 'off');
   const [devOpen, setDevOpen] = useState(false);
   const [dev, setDev] = useState(isDevMode());
 
@@ -54,6 +57,28 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
           </button>
         </>
       )}
+
+      <Card className="space-y-3">
+        <div className="font-bold">{t('map.title')}</div>
+        {(['real', 'simple'] as const).map((m) => (
+          <label key={m} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ${mapMode === m ? 'bg-emerald-500/10 ring-emerald-500/60' : 'bg-slate-800/60 ring-slate-700'}`}>
+            <input type="radio" name="mapMode" className="mt-1 h-5 w-5 accent-emerald-500" checked={mapMode === m} onChange={() => setMapMode(m)} />
+            <span>
+              <span className="block font-semibold">{t(`map.${m}`)}</span>
+              <span className="block text-sm text-slate-400">{t(`map.${m}Desc`)}</span>
+            </span>
+          </label>
+        ))}
+        {mapMode === 'real' && (
+          <label className="flex items-start justify-between gap-3 rounded-xl bg-slate-800/60 p-3 ring-1 ring-slate-700">
+            <span>
+              <span className="block font-semibold">{t('map.live')}</span>
+              <span className="block text-sm text-slate-400">{t('map.liveDesc')}</span>
+            </span>
+            <input type="checkbox" className="mt-1 h-6 w-6 accent-emerald-500" checked={liveMap === 'on'} onChange={(e) => setLiveMap(e.target.checked ? 'on' : 'off')} />
+          </label>
+        )}
+      </Card>
 
       <div className="pt-6">
         <button className="text-xs text-slate-500 underline" onClick={() => setDevOpen(!devOpen)}>

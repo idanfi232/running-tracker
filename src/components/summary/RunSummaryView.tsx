@@ -3,7 +3,7 @@ import type { RunRecord } from '../../types/workout';
 import { formatDuration, formatKm, formatPace } from '../../utils/formatters';
 import { CategoryBadge, Card, Stat } from '../ui';
 import KmSplitsTable from './KmSplitsTable';
-import RouteMap from './RouteMap';
+import RunMap from '../map/RunMap';
 import StepBreakdownTable from './StepBreakdownTable';
 
 export default function RunSummaryView({ run }: { run: RunRecord }) {
@@ -32,7 +32,7 @@ export default function RunSummaryView({ run }: { run: RunRecord }) {
         <Stat label={t('m.elevLoss')} value={`-${Math.round(run.elevationLossMeters)}`} unit={t('unit.m')} />
       </Card>
       <div className="text-xs text-slate-500">{t('s.elevNote')}</div>
-      <RouteMap run={run} />
+      <RunMap run={run} />
       <Card>
         <h2 className="mb-2 font-bold">{t('s.splits')}</h2>
         <KmSplitsTable splits={run.kmSplits} />

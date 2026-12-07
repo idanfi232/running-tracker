@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import PlanForm from '../components/plan/PlanForm';
-import { CategoryBadge, Card, btnGhost, btnPrimary } from '../components/ui';
+import { Card, btnGhost, btnPrimary } from '../components/ui';
 import { deletePlan, listPlans, savePlan } from '../db/database';
 import { audio } from '../engine/audioAlerts';
 import { displayPlanName, stepName, useI18n, type TFn } from '../i18n';
-import { flattenPlan } from '../engine/flattenPlan';
 import type { RunMode } from '../hooks/useRunSession';
 import type { CustomStep, WorkoutPlan } from '../types/workout';
 import { formatMeters } from '../utils/formatters';
@@ -55,6 +54,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
   const arrow = lang === 'he' ? ' ← ' : ' → ';
   const [plans, setPlans] = useState<WorkoutPlan[]>([]);
   const [editing, setEditing] = useState<WorkoutPlan | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
   const [useSim, setUseSim] = useState(() => localStorage.getItem('rt.sim') !== '0');
   const [simSpeed, setSimSpeed] = useState(5);
 
@@ -120,41 +120,66 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
 
       <button className={`${btnGhost} w-full`} onClick={() => start(null)}>{t('p.startFree')}</button>
 
-      {plans.map((p) => (
-        <Card key={p.id} className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-lg font-bold">{displayPlanName(t, p.id, p.name)}</div>
-            <CategoryBadge category={p.category} />
-          </div>
-          <div className="text-sm text-slate-400">{describe(p, t, arrow)}</div>
-          <div className="text-xs text-slate-500">{flattenPlan(p).length} {t('p.steps')}</div>
-          <div className="flex gap-2">
-            <button className={`${btnPrimary} flex-1`} onClick={() => start(p)}>{t('p.start')}</button>
-            <button className={btnGhost} onClick={() => setEditing({ ...p, name: displayPlanName(t, p.id, p.name) })}>{t('p.editBtn')}</button>
-            <button
-              className={btnGhost}
-              onClick={async () => {
-                const now = new Date().toISOString();
-                await savePlan({ ...p, id: crypto.randomUUID(), name: `${displayPlanName(t, p.id, p.name)} (${t('p.copySuffix')})`, createdAt: now, updatedAt: now });
-                void refresh();
-              }}
-            >
-              {t('p.copy')}
-            </button>
-            <button
-              className={btnGhost}
-              onClick={async () => {
-                if (confirm(t('p.confirmDelete', { name: displayPlanName(t, p.id, p.name) }))) {
-                  await deletePlan(p.id);
-                  void refresh();
-                }
-              }}
-            >
-              ✕
-            </button>
-          </div>
-        </Card>
-      ))}
+      {plans.map((p) => {
+        const name = displayPlanName(t, p.id, p.name);
+        const open = menuId === p.id;
+        return (
+          <Card key={p.id} className="relative space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-lg font-bold">{name}</div>
+                <div className="mt-1 text-sm text-slate-400">{describe(p, t, arrow)}</div>
+              </div>
+              <button
+                className="shrink-0 rounded-lg bg-slate-800 px-3 py-1 text-lg font-bold leading-none"
+                aria-label="menu"
+                aria-expanded={open}
+                onClick={() => setMenuId(open ? null : p.id)}
+              >
+                ⋯
+              </button>
+            </div>
+            <button className={`${btnPrimary} w-full`} onClick={() => start(p)}>{t('p.start')}</button>
+
+            {open && (
+              <div className="absolute end-3 top-14 z-10 w-40 overflow-hidden rounded-xl bg-slate-800 shadow-xl ring-1 ring-slate-700">
+                <button
+                  className="block w-full px-4 py-3 text-start text-base hover:bg-slate-700"
+                  onClick={() => {
+                    setMenuId(null);
+                    setEditing({ ...p, name });
+                  }}
+                >
+                  {t('p.editBtn')}
+                </button>
+                <button
+                  className="block w-full border-t border-slate-700 px-4 py-3 text-start text-base hover:bg-slate-700"
+                  onClick={async () => {
+                    setMenuId(null);
+                    const now = new Date().toISOString();
+                    await savePlan({ ...p, id: crypto.randomUUID(), name: `${name} (${t('p.copySuffix')})`, createdAt: now, updatedAt: now });
+                    void refresh();
+                  }}
+                >
+                  {t('p.copy')}
+                </button>
+                <button
+                  className="block w-full border-t border-slate-700 px-4 py-3 text-start text-base text-rose-300 hover:bg-slate-700"
+                  onClick={async () => {
+                    setMenuId(null);
+                    if (confirm(t('p.confirmDelete', { name }))) {
+                      await deletePlan(p.id);
+                      void refresh();
+                    }
+                  }}
+                >
+                  {t('h.delete')}
+                </button>
+              </div>
+            )}
+          </Card>
+        );
+      })}
     </div>
   );
 }

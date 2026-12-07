@@ -20,11 +20,11 @@ const iconBtn = 'rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-bold disabled:
 const KINDS: StepKind[] = ['warmup', 'steady', 'work', 'rest', 'cooldown'];
 
 const DEFAULTS: Record<StepKind, Omit<CustomStep, 'id'>> = {
-  warmup: { kind: 'warmup', targetType: 'distance', targetValue: 1000 },
-  steady: { kind: 'steady', targetType: 'distance', targetValue: 1000 },
-  work: { kind: 'work', targetType: 'distance', targetValue: 1000 },
-  rest: { kind: 'rest', targetType: 'distance', targetValue: 100, restMode: 'easy_jog' },
-  cooldown: { kind: 'cooldown', targetType: 'distance', targetValue: 1000 },
+  warmup: { kind: 'warmup', targetType: 'distance', targetValue: 0 },
+  steady: { kind: 'steady', targetType: 'distance', targetValue: 0 },
+  work: { kind: 'work', targetType: 'distance', targetValue: 0 },
+  rest: { kind: 'rest', targetType: 'distance', targetValue: 0, restMode: 'easy_jog' },
+  cooldown: { kind: 'cooldown', targetType: 'distance', targetValue: 0 },
 };
 
 const leaf = (kind: StepKind): CustomStep => ({ id: crypto.randomUUID(), ...DEFAULTS[kind] });
@@ -58,7 +58,7 @@ function Target({
       <select
         className={`${input} !w-28`}
         value={type}
-        onChange={(e) => onChange(e.target.value as TargetType, e.target.value === 'distance' ? 1000 : 60)}
+        onChange={(e) => onChange(e.target.value as TargetType, 0)}
       >
         <option value="distance">{t('f.distance')}</option>
         <option value="duration">{t('f.time')}</option>
@@ -69,8 +69,8 @@ function Target({
           type="number"
           min={1}
           inputMode="numeric"
-          value={value}
-          onChange={(e) => onChange(type, Number(e.target.value))}
+          value={value > 0 ? value : ''}
+          onChange={(e) => onChange(type, e.target.value === '' ? 0 : Number(e.target.value))}
         />
         <span className="pointer-events-none absolute end-3 top-2.5 text-sm text-slate-400">
           {type === 'distance' ? t('unit.m') : t('unit.sec')}

@@ -22,11 +22,12 @@ const blankPlan = (): WorkoutPlan => {
     name: '',
     category: 'intervals',
     alertIntervalMeters: 1000,
-    warmup: { enabled: true, targetType: 'distance', targetValue: 1000 },
+    warmup: { enabled: false, targetType: 'distance', targetValue: 0 },
     work: { targetType: 'distance', targetValue: 1000 },
-    rest: { enabled: true, targetType: 'distance', targetValue: 100, restMode: 'easy_jog' },
-    repetitions: 5,
-    cooldown: { enabled: true, targetType: 'distance', targetValue: 1000 },
+    rest: { enabled: false, targetType: 'distance', targetValue: 0 },
+    repetitions: 1,
+    cooldown: { enabled: false, targetType: 'distance', targetValue: 0 },
+    steps: [], // new workouts start empty; the user adds steps from the dropdown
     createdAt: now,
     updatedAt: now,
   };

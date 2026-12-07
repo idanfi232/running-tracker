@@ -1,11 +1,21 @@
 import { useState } from 'react';
-import type { CustomStep, RestMode, StepConfig, StepKind, TargetType, WorkoutCategory, WorkoutPlan } from '../../types/workout';
+import type { CustomStep, RestMode, StepKind, TargetType, WorkoutCategory, WorkoutPlan } from '../../types/workout';
 import { flattenPlan } from '../../engine/flattenPlan';
 import { stepName, useI18n } from '../../i18n';
 import { CATEGORIES, STEP_STYLE, btnGhost, btnPrimary } from '../ui';
 
 const input = 'w-full rounded-lg bg-slate-800 px-3 py-2 text-base';
 const label = 'text-xs uppercase tracking-wide text-slate-400';
+
+const KINDS: StepKind[] = ['warmup', 'steady', 'work', 'rest', 'cooldown'];
+
+const DEFAULTS: Record<StepKind, Omit<CustomStep, 'id'>> = {
+  warmup: { kind: 'warmup', targetType: 'distance', targetValue: 1000 },
+  steady: { kind: 'steady', targetType: 'distance', targetValue: 1000 },
+  work: { kind: 'work', targetType: 'distance', targetValue: 1000 },
+  rest: { kind: 'rest', targetType: 'distance', targetValue: 100, restMode: 'easy_jog' },
+  cooldown: { kind: 'cooldown', targetType: 'distance', targetValue: 1000 },
+};
 
 function Target({
   type,
@@ -44,19 +54,7 @@ function Target({
   );
 }
 
-function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: string }) {
-  return (
-    <label className="flex items-center gap-2 text-base font-semibold">
-      <input type="checkbox" className="h-5 w-5 accent-emerald-500" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      {children}
-    </label>
-  );
-}
-
-
-const KINDS: StepKind[] = ['warmup', 'steady', 'work', 'rest', 'cooldown'];
-
-function CustomSteps({ steps, onChange }: { steps: CustomStep[]; onChange: (s: CustomStep[]) => void }) {
+function StepList({ steps, onChange }: { steps: CustomStep[]; onChange: (s: CustomStep[]) => void }) {
   const { t } = useI18n();
   const upd = (i: number, patch: Partial<CustomStep>) =>
     onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
@@ -72,7 +70,14 @@ function CustomSteps({ steps, onChange }: { steps: CustomStep[]; onChange: (s: C
 
   return (
     <div className="space-y-3">
-      <div className="text-sm text-slate-400">{t('f.customHint')}</div>
+      <div className="text-lg font-bold">{t('f.steps')}</div>
+
+      {steps.length === 0 && (
+        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-center text-sm text-slate-400">
+          {t('f.empty')}
+        </div>
+      )}
+
       {steps.map((s, i) => (
         <div
           key={s.id}
@@ -84,7 +89,10 @@ function CustomSteps({ steps, onChange }: { steps: CustomStep[]; onChange: (s: C
             <select
               className={`${input} flex-1`}
               value={s.kind}
-              onChange={(e) => upd(i, { kind: e.target.value as StepKind })}
+              onChange={(e) => {
+                const kind = e.target.value as StepKind;
+                upd(i, { kind, restMode: kind === 'rest' ? (s.restMode ?? 'easy_jog') : undefined });
+              }}
             >
               {KINDS.map((k) => (
                 <option key={k} value={k}>
@@ -101,7 +109,7 @@ function CustomSteps({ steps, onChange }: { steps: CustomStep[]; onChange: (s: C
             >
               ⧉
             </button>
-            <button className={icon} aria-label={t('f.remove')} disabled={steps.length === 1} onClick={() => onChange(steps.filter((_, j) => j !== i))}>✕</button>
+            <button className={icon} aria-label={t('f.remove')} onClick={() => onChange(steps.filter((_, j) => j !== i))}>✕</button>
           </div>
           <Target
             type={s.targetType}
@@ -126,14 +134,27 @@ function CustomSteps({ steps, onChange }: { steps: CustomStep[]; onChange: (s: C
           )}
         </div>
       ))}
-      <button
-        className={`${btnGhost} w-full`}
-        onClick={() =>
-          onChange([...steps, { id: crypto.randomUUID(), kind: 'steady', targetType: 'distance', targetValue: 1000 }])
-        }
+
+      {/* Add step: pick the step type from the dropdown and it is appended. */}
+      <select
+        className="w-full rounded-xl bg-emerald-500 px-4 py-3 text-base font-semibold text-slate-950"
+        value=""
+        onChange={(e) => {
+          const kind = e.target.value as StepKind;
+          if (!kind) return;
+          onChange([...steps, { id: crypto.randomUUID(), ...DEFAULTS[kind] }]);
+        }}
       >
-        {t('f.addStep')}
-      </button>
+        <option value="" disabled>
+          {t('f.addStep')}
+        </option>
+        {KINDS.map((k) => (
+          <option key={k} value={k} className="bg-slate-800 text-slate-100">
+            {stepName(t, { kind: k })}
+          </option>
+        ))}
+      </select>
+
       {totalM > 0 && (
         <div className="text-sm text-slate-400">
           {t('f.total')}: <bdi dir="ltr">{(totalM / 1000).toFixed(2)} {t('unit.km')}</bdi>
@@ -141,6 +162,22 @@ function CustomSteps({ steps, onChange }: { steps: CustomStep[]; onChange: (s: C
       )}
     </div>
   );
+}
+
+/** Older plans (warm-up/repeats/cool-down) become an editable step list. */
+function normalize(plan: WorkoutPlan): WorkoutPlan {
+  if (plan.steps !== undefined) return plan;
+  return {
+    ...plan,
+    steps: flattenPlan(plan).map<CustomStep>((x) => ({
+      id: crypto.randomUUID(),
+      kind: x.kind,
+      targetType: x.targetType,
+      targetValue: x.targetValue,
+      targetPaceRange: x.targetPaceRange,
+      restMode: x.restMode,
+    })),
+  };
 }
 
 export default function PlanForm({
@@ -153,39 +190,16 @@ export default function PlanForm({
   onCancel: () => void;
 }) {
   const { t } = useI18n();
-  const [p, setP] = useState<WorkoutPlan>(initial);
+  const [p, setP] = useState<WorkoutPlan>(() => normalize(initial));
   const set = (patch: Partial<WorkoutPlan>) => setP((x) => ({ ...x, ...patch }));
-  const setStep = (key: 'warmup' | 'rest' | 'cooldown', patch: Partial<StepConfig>) =>
-    setP((x) => ({ ...x, [key]: { ...x[key], ...patch } }));
+  const steps = p.steps ?? [];
 
-  const custom = p.steps !== undefined;
-  const structuredValid =
-    p.repetitions >= 1 &&
-    p.work.targetValue > 0 &&
-    (!p.warmup.enabled || p.warmup.targetValue > 0) &&
-    (!p.rest.enabled || p.rest.targetValue > 0) &&
-    (!p.cooldown.enabled || p.cooldown.targetValue > 0) &&
-    !(p.rest.enabled && p.rest.restMode === 'stand' && p.rest.targetType === 'distance');
-  const customValid =
-    (p.steps?.length ?? 0) > 0 &&
-    (p.steps ?? []).every(
+  const valid =
+    p.name.trim().length > 0 &&
+    steps.length > 0 &&
+    steps.every(
       (x) => x.targetValue > 0 && !(x.kind === 'rest' && x.restMode === 'stand' && x.targetType === 'distance'),
     );
-  const valid = p.name.trim().length > 0 && (custom ? customValid : structuredValid);
-
-  const toCustom = () =>
-    set({
-      steps: flattenPlan({ ...p, steps: undefined }).map<CustomStep>((x) => ({
-        id: crypto.randomUUID(),
-        kind: x.kind,
-        targetType: x.targetType,
-        targetValue: x.targetValue,
-        targetPaceRange: x.targetPaceRange,
-        restMode: x.restMode,
-      })),
-    });
-  const modeBtn = (active: boolean) =>
-    `flex-1 rounded-lg py-2 text-sm font-bold ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`;
 
   return (
     <div className="space-y-4">
@@ -214,61 +228,7 @@ export default function PlanForm({
         </div>
       </div>
 
-      <div className="flex gap-2 rounded-xl bg-slate-900 p-1">
-        <button className={modeBtn(!custom)} onClick={() => set({ steps: undefined })}>{t('f.modeSimple')}</button>
-        <button className={modeBtn(custom)} onClick={() => !custom && toCustom()}>{t('f.modeCustom')}</button>
-      </div>
-
-      {custom ? (
-        <CustomSteps steps={p.steps ?? []} onChange={(steps) => set({ steps })} />
-      ) : (
-        <>
-      <div className="space-y-2 rounded-xl bg-slate-900 p-3">
-        <Toggle on={p.warmup.enabled} onChange={(v) => setStep('warmup', { enabled: v })}>{t('f.warmup')}</Toggle>
-        {p.warmup.enabled && (
-          <Target type={p.warmup.targetType} value={p.warmup.targetValue} onChange={(t, v) => setStep('warmup', { targetType: t, targetValue: v })} />
-        )}
-      </div>
-
-      <div className="space-y-2 rounded-xl bg-slate-900 p-3">
-        <div className="font-semibold">{t('f.repeat')}</div>
-        <div>
-          <div className={label}>{t('f.reps')}</div>
-          <input
-            className={input}
-            type="number"
-            min={1}
-            value={p.repetitions}
-            onChange={(e) => set({ repetitions: Math.max(1, Math.floor(Number(e.target.value))) })}
-          />
-        </div>
-        <div className={label}>{t('f.work')}</div>
-        <Target type={p.work.targetType} value={p.work.targetValue} onChange={(t, v) => set({ work: { ...p.work, targetType: t, targetValue: v } })} />
-        <Toggle on={p.rest.enabled} onChange={(v) => setStep('rest', { enabled: v })}>{t('f.restBetween')}</Toggle>
-        {p.rest.enabled && (
-          <>
-            <Target type={p.rest.targetType} value={p.rest.targetValue} onChange={(t, v) => setStep('rest', { targetType: t, targetValue: v })} />
-            <select className={input} value={p.rest.restMode ?? 'easy_jog'} onChange={(e) => setStep('rest', { restMode: e.target.value as RestMode })}>
-              <option value="easy_jog">{t('rest.easy_jog')}</option>
-              <option value="walk">{t('rest.walk')}</option>
-              <option value="stand">{t('rest.stand')}</option>
-            </select>
-            {p.rest.restMode === 'stand' && p.rest.targetType === 'distance' && (
-              <div className="text-sm text-amber-300">{t('f.standWarn')}</div>
-            )}
-          </>
-        )}
-      </div>
-
-      <div className="space-y-2 rounded-xl bg-slate-900 p-3">
-        <Toggle on={p.cooldown.enabled} onChange={(v) => setStep('cooldown', { enabled: v })}>{t('f.cooldown')}</Toggle>
-        {p.cooldown.enabled && (
-          <Target type={p.cooldown.targetType} value={p.cooldown.targetValue} onChange={(t, v) => setStep('cooldown', { targetType: t, targetValue: v })} />
-        )}
-      </div>
-
-        </>
-      )}
+      <StepList steps={steps} onChange={(next) => set({ steps: next })} />
 
       <div>
         <div className={label}>{t('f.notes')}</div>
@@ -277,11 +237,7 @@ export default function PlanForm({
 
       <div className="flex gap-2">
         <button className={`${btnGhost} flex-1`} onClick={onCancel}>{t('f.cancel')}</button>
-        <button
-          className={`${btnPrimary} flex-1`}
-          disabled={!valid}
-          onClick={() => onSave({ ...p, name: p.name.trim() })}
-        >
+        <button className={`${btnPrimary} flex-1`} disabled={!valid} onClick={() => onSave({ ...p, name: p.name.trim() })}>
           {t('f.save')}
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { StepKind } from '../types/workout';
 import { STRINGS, type Lang, type StringKey } from './strings';
 
 export type { Lang, StringKey };
@@ -76,8 +77,13 @@ export function displayPlanName(t: TFn, planId: string | undefined, name: string
 /** Localised label for an executed/planned step (stored labels are English data). */
 export function stepName(
   t: TFn,
-  s: { kind: 'warmup' | 'work' | 'rest' | 'cooldown'; repNumber?: number; totalReps?: number },
+  s: { kind: StepKind; repNumber?: number; totalReps?: number },
 ): string {
-  if (s.kind === 'work' && (!s.totalReps || s.totalReps <= 1)) return t('stepName.run');
+  if (s.kind === 'steady') return t('stepName.steady');
+  if (s.kind === 'work') {
+    if (s.totalReps === undefined) return t('stepName.fast'); // custom step list
+    if (s.totalReps <= 1) return t('stepName.run');
+  }
+  if (s.kind === 'rest' && s.repNumber === undefined) return t('stepName.restPlain');
   return t(`stepName.${s.kind}`, { n: s.repNumber ?? 1 });
 }

@@ -9,6 +9,21 @@ export function flattenPlan(plan: WorkoutPlan): WorkoutStep[] {
   const steps: WorkoutStep[] = [];
   const push = (s: Omit<WorkoutStep, 'index'>) => steps.push({ ...s, index: steps.length });
 
+  // Custom free-form list, e.g. 3 km regular -> 2 km fast -> 2 km regular.
+  if (plan.steps && plan.steps.length > 0) {
+    for (const c of plan.steps) {
+      push({
+        kind: c.kind,
+        label: c.kind,
+        targetType: c.targetType,
+        targetValue: c.targetValue,
+        targetPaceRange: c.targetPaceRange,
+        restMode: c.kind === 'rest' ? (c.restMode ?? 'easy_jog') : undefined,
+      });
+    }
+    return steps;
+  }
+
   if (plan.warmup.enabled) {
     push({
       kind: 'warmup',

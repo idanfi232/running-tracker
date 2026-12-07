@@ -27,6 +27,7 @@ export function CategoryBadge({ category }: { category: WorkoutCategory }) {
 }
 
 export const STEP_STYLE: Record<StepKind, { text: string; bg: string; bar: string; hex: string }> = {
+  steady: { text: 'text-emerald-300', bg: 'bg-emerald-500/15', bar: 'bg-emerald-400', hex: '#34d399' },
   warmup: { text: 'text-amber-300', bg: 'bg-amber-500/15', bar: 'bg-amber-400', hex: '#fbbf24' },
   work: { text: 'text-rose-300', bg: 'bg-rose-500/15', bar: 'bg-rose-500', hex: '#f43f5e' },
   rest: { text: 'text-sky-300', bg: 'bg-sky-500/15', bar: 'bg-sky-400', hex: '#38bdf8' },

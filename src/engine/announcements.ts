@@ -34,6 +34,8 @@ function enTarget(step: WorkoutStep): string {
 function enStart(step: WorkoutStep): string {
   const target = enTarget(step);
   switch (step.kind) {
+    case 'steady':
+      return `Regular pace, ${target}.`;
     case 'warmup':
       return `Warm-up, ${target}.`;
     case 'cooldown':
@@ -41,7 +43,8 @@ function enStart(step: WorkoutStep): string {
     case 'rest':
       return `Starting ${target} rest.`;
     case 'work':
-      return step.totalReps && step.totalReps > 1
+      if (step.totalReps === undefined) return `Fast, ${target}.`; // custom step list
+      return step.totalReps > 1
         ? `Rep ${step.repNumber} of ${step.totalReps}, ${target} fast.`
         : `${target}, go.`;
   }
@@ -51,8 +54,12 @@ function english(ev: RunEvent): string | null {
     case 'step_change': {
       const done =
         ev.completed.kind === 'work'
-          ? `Work interval ${ev.completed.repNumber ?? ''} completed.`.replace('  ', ' ')
-          : ev.completed.kind === 'rest'
+          ? ev.completed.repNumber === undefined
+            ? 'Fast section completed.'
+            : `Work interval ${ev.completed.repNumber} completed.`
+          : ev.completed.kind === 'steady'
+            ? 'Regular section completed.'
+            : ev.completed.kind === 'rest'
             ? 'Rest completed.'
             : ev.completed.kind === 'warmup'
               ? 'Warm-up completed.'
@@ -110,6 +117,8 @@ function heTarget(step: WorkoutStep): string {
 function heStart(step: WorkoutStep): string {
   const target = heTarget(step);
   switch (step.kind) {
+    case 'steady':
+      return `קצב רגיל, ${target}.`;
     case 'warmup':
       return `חימום, ${target}.`;
     case 'cooldown':
@@ -117,7 +126,8 @@ function heStart(step: WorkoutStep): string {
     case 'rest':
       return `מנוחה, ${target}.`;
     case 'work':
-      return step.totalReps && step.totalReps > 1
+      if (step.totalReps === undefined) return `מהר, ${target}.`; // custom step list
+      return step.totalReps > 1
         ? `חזרה ${step.repNumber} מתוך ${step.totalReps}, ${target} מהר.`
         : `${target}, יאללה.`;
   }
@@ -127,8 +137,12 @@ function hebrew(ev: RunEvent): string | null {
     case 'step_change': {
       const done =
         ev.completed.kind === 'work'
-          ? `חזרה ${ev.completed.repNumber ?? ''} הסתיימה.`.replace('  ', ' ')
-          : ev.completed.kind === 'rest'
+          ? ev.completed.repNumber === undefined
+            ? 'הקטע המהיר הסתיים.'
+            : `חזרה ${ev.completed.repNumber} הסתיימה.`
+          : ev.completed.kind === 'steady'
+            ? 'הקטע הרגיל הסתיים.'
+            : ev.completed.kind === 'rest'
             ? 'המנוחה הסתיימה.'
             : ev.completed.kind === 'warmup'
               ? 'החימום הסתיים.'

@@ -1,6 +1,7 @@
 export type WorkoutCategory = 'volume' | 'tempo' | 'intervals' | 'recovery' | 'race';
 export type TargetType = 'distance' | 'duration';
-export type StepKind = 'warmup' | 'work' | 'rest' | 'cooldown';
+/** 'steady' = regular-pace segment used in custom step lists. */
+export type StepKind = 'warmup' | 'steady' | 'work' | 'rest' | 'cooldown';
 export type RestMode = 'easy_jog' | 'walk' | 'stand';
 
 export interface PaceRange {
@@ -10,6 +11,16 @@ export interface PaceRange {
 
 export interface StepConfig {
   enabled: boolean;
+  targetType: TargetType;
+  targetValue: number;
+  targetPaceRange?: PaceRange;
+  restMode?: RestMode;
+}
+
+/** One row in a custom (free-form) step list. */
+export interface CustomStep {
+  id: string;
+  kind: StepKind;
   targetType: TargetType;
   targetValue: number;
   targetPaceRange?: PaceRange;
@@ -27,6 +38,8 @@ export interface WorkoutPlan {
   rest: StepConfig;
   repetitions: number;
   cooldown: StepConfig;
+  /** When present (non-empty) this ordered list is used instead of warmup/work/rest/cooldown. */
+  steps?: CustomStep[];
   createdAt: string;
   updatedAt: string;
 }

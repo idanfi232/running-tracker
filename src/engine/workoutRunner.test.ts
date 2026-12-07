@@ -206,3 +206,37 @@ describe('announcements', () => {
     expect(texts[texts.length - 1]).toContain('האימון הסתיים');
   });
 });
+
+describe('custom step list (3 km regular, 2 km fast, 2 km regular)', () => {
+  const now = '2026-01-01T00:00:00.000Z';
+  const plan = {
+    ...intervals,
+    id: 'custom-1',
+    name: '3-2-2',
+    steps: [
+      { id: 'a', kind: 'steady' as const, targetType: 'distance' as const, targetValue: 3000 },
+      { id: 'b', kind: 'work' as const, targetType: 'distance' as const, targetValue: 2000 },
+      { id: 'c', kind: 'steady' as const, targetType: 'distance' as const, targetValue: 2000 },
+    ],
+    createdAt: now,
+    updatedAt: now,
+  };
+  it('flattens to the listed steps in order', () => {
+    const steps = flattenPlan(plan);
+    expect(steps.map((s) => [s.kind, s.targetValue])).toEqual([
+      ['steady', 3000],
+      ['work', 2000],
+      ['steady', 2000],
+    ]);
+  });
+  it('runs all three steps with exact distances and announces each change', () => {
+    const runner = new WorkoutRunner({ plan, id: 'c1' });
+    const events = runAll(runner, new GpsSimulator(T0 - 1000, { speedAt: () => 4 }));
+    const rec = runner.buildRecord();
+    expect(rec.stepSummaries.map((s) => Math.round(s.actualDistanceMeters))).toEqual([3000, 2000, 2000]);
+    expect(rec.totalDistanceMeters).toBeCloseTo(7000, 6);
+    const texts = events.map((e) => announcementFor(e, 'en')).filter(Boolean) as string[];
+    expect(texts.some((t) => t.includes('Fast, 2 kilometers'))).toBe(true);
+    expect(texts.some((t) => t.includes('Regular pace, 2 kilometers'))).toBe(true);
+  });
+});

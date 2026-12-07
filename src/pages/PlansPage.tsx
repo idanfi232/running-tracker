@@ -3,7 +3,7 @@ import PlanForm from '../components/plan/PlanForm';
 import { CategoryBadge, Card, btnGhost, btnPrimary } from '../components/ui';
 import { deletePlan, listPlans, savePlan } from '../db/database';
 import { audio } from '../engine/audioAlerts';
-import { displayPlanName, useI18n, type TFn } from '../i18n';
+import { displayPlanName, stepName, useI18n, type TFn } from '../i18n';
 import { flattenPlan } from '../engine/flattenPlan';
 import type { RunMode } from '../hooks/useRunSession';
 import type { WorkoutPlan } from '../types/workout';
@@ -36,6 +36,11 @@ function describe(p: WorkoutPlan, t: TFn, arrow: string): string {
   const f = (type: string, v: number) =>
     type === 'distance' ? formatMeters(v, t('unit.km'), t('unit.m')) : `${v}${t('unit.sec')}`;
   const parts: string[] = [];
+  if (p.steps && p.steps.length > 0) {
+    return p.steps
+      .map((c) => `${f(c.targetType, c.targetValue)} ${stepName(t, { kind: c.kind })}`)
+      .join(arrow);
+  }
   if (p.warmup.enabled) parts.push(`${f(p.warmup.targetType, p.warmup.targetValue)} ${t('p.warmupWord')}`);
   const rest = p.rest.enabled && p.repetitions > 1 ? ` + ${f(p.rest.targetType, p.rest.targetValue)} ${t('p.restWord')}` : '';
   parts.push(`${p.repetitions}× (${f(p.work.targetType, p.work.targetValue)}${rest})`);

@@ -6,7 +6,7 @@ import { audio } from '../engine/audioAlerts';
 import { displayPlanName, stepName, useI18n, type TFn } from '../i18n';
 import { flattenPlan } from '../engine/flattenPlan';
 import type { RunMode } from '../hooks/useRunSession';
-import type { WorkoutPlan } from '../types/workout';
+import type { CustomStep, WorkoutPlan } from '../types/workout';
 import { formatMeters } from '../utils/formatters';
 
 export interface StartRequest {
@@ -38,8 +38,9 @@ function describe(p: WorkoutPlan, t: TFn, arrow: string): string {
     type === 'distance' ? formatMeters(v, t('unit.km'), t('unit.m')) : `${v}${t('unit.sec')}`;
   const parts: string[] = [];
   if (p.steps && p.steps.length > 0) {
+    const leaf = (c: CustomStep) => `${f(c.targetType, c.targetValue)} ${stepName(t, { kind: c.kind })}`;
     return p.steps
-      .map((c) => `${f(c.targetType, c.targetValue)} ${stepName(t, { kind: c.kind })}`)
+      .map((c) => (c.kind === 'repeat' ? `${c.repetitions}× (${c.steps.map(leaf).join(' + ')})` : leaf(c)))
       .join(arrow);
   }
   if (p.warmup.enabled) parts.push(`${f(p.warmup.targetType, p.warmup.targetValue)} ${t('p.warmupWord')}`);
@@ -69,7 +70,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
 
   if (editing) {
     return (
-      <div className="mx-auto max-w-md p-4 pb-24">
+      <div className="mx-auto max-w-md p-4 pb-32">
         <h1 className="mb-4 text-2xl font-bold">{editing.name ? t('p.edit') : t('p.new')}</h1>
         <PlanForm
           initial={editing}

@@ -240,3 +240,47 @@ describe('custom step list (3 km regular, 2 km fast, 2 km regular)', () => {
     expect(texts.some((t) => t.includes('Regular pace, 2 kilometers'))).toBe(true);
   });
 });
+
+describe('repeat blocks inside a step list', () => {
+  const now = '2026-01-01T00:00:00.000Z';
+  const leaf = (id: string, kind: 'warmup' | 'work' | 'rest' | 'steady', targetType: 'distance' | 'duration', targetValue: number) =>
+    ({ id, kind, targetType, targetValue });
+  const plan = {
+    ...intervals,
+    id: 'blk',
+    name: 'warmup + 5x + steady',
+    steps: [
+      leaf('w', 'warmup', 'distance', 2000),
+      {
+        id: 'r',
+        kind: 'repeat' as const,
+        repetitions: 5,
+        skipLastRest: true,
+        steps: [leaf('f', 'work', 'distance', 1000), leaf('z', 'rest', 'duration', 30)],
+      },
+      leaf('s', 'steady', 'distance', 2000),
+    ],
+    createdAt: now,
+    updatedAt: now,
+  };
+  it('expands repetitions in order and numbers the reps', () => {
+    const steps = flattenPlan(plan);
+    expect(steps.map((s) => s.kind)).toEqual([
+      'warmup', 'work', 'rest', 'work', 'rest', 'work', 'rest', 'work', 'rest', 'work', 'steady',
+    ]);
+    expect(steps[1]).toMatchObject({ repNumber: 1, totalReps: 5 });
+    expect(steps[9]).toMatchObject({ kind: 'work', repNumber: 5, totalReps: 5 });
+  });
+  it('keeps the last rest when skipLastRest is false', () => {
+    const p2 = { ...plan, steps: [{ ...(plan.steps![1] as object), skipLastRest: false }] } as typeof plan;
+    expect(flattenPlan(p2).filter((s) => s.kind === 'rest')).toHaveLength(5);
+  });
+  it('runs end to end with exact distances', () => {
+    const runner = new WorkoutRunner({ plan, id: 'b1' });
+    runAll(runner, new GpsSimulator(T0 - 1000, { speedAt: () => 4 }));
+    const rec = runner.buildRecord();
+    expect(rec.stepSummaries).toHaveLength(11);
+    expect(rec.stepSummaries.filter((s) => s.kind === 'rest').every((s) => Math.abs(s.actualDurationSeconds - 30) < 1e-6)).toBe(true);
+    expect(rec.stepSummaries[10].actualDistanceMeters).toBeCloseTo(2000, 6);
+  });
+});

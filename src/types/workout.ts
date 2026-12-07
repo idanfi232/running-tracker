@@ -27,6 +27,18 @@ export interface CustomStep {
   restMode?: RestMode;
 }
 
+/** A group of steps repeated N times, e.g. 5 x (1 km fast + 100 m rest). */
+export interface RepeatBlock {
+  id: string;
+  kind: 'repeat';
+  repetitions: number;
+  /** Drop trailing rest step(s) after the final repetition (default true). */
+  skipLastRest: boolean;
+  steps: CustomStep[];
+}
+
+export type PlanItem = CustomStep | RepeatBlock;
+
 export interface WorkoutPlan {
   id: string;
   name: string;
@@ -39,7 +51,7 @@ export interface WorkoutPlan {
   repetitions: number;
   cooldown: StepConfig;
   /** When present (non-empty) this ordered list is used instead of warmup/work/rest/cooldown. */
-  steps?: CustomStep[];
+  steps?: PlanItem[];
   createdAt: string;
   updatedAt: string;
 }

@@ -1,4 +1,4 @@
-import type { WorkoutPlan, WorkoutStep } from '../types/workout';
+import type { CustomStep, WorkoutPlan, WorkoutStep } from '../types/workout';
 
 /**
  * Flatten a plan into ordered executable steps:
@@ -10,8 +10,8 @@ export function flattenPlan(plan: WorkoutPlan): WorkoutStep[] {
   const push = (s: Omit<WorkoutStep, 'index'>) => steps.push({ ...s, index: steps.length });
 
   // Custom free-form list, e.g. 3 km regular -> 2 km fast -> 2 km regular.
-  if (plan.steps && plan.steps.length > 0) {
-    for (const c of plan.steps) {
+  if (plan.steps !== undefined) {
+    const pushLeaf = (c: CustomStep, repNumber?: number, totalReps?: number) =>
       push({
         kind: c.kind,
         label: c.kind,
@@ -19,7 +19,24 @@ export function flattenPlan(plan: WorkoutPlan): WorkoutStep[] {
         targetValue: c.targetValue,
         targetPaceRange: c.targetPaceRange,
         restMode: c.kind === 'rest' ? (c.restMode ?? 'easy_jog') : undefined,
+        repNumber,
+        totalReps,
       });
+    for (const item of plan.steps) {
+      if (item.kind !== 'repeat') {
+        pushLeaf(item);
+        continue;
+      }
+      const reps = Math.max(1, Math.floor(item.repetitions));
+      for (let r = 1; r <= reps; r++) {
+        let children = item.steps;
+        if (r === reps && item.skipLastRest) {
+          let end = children.length;
+          while (end > 0 && children[end - 1].kind === 'rest') end--;
+          children = children.slice(0, end);
+        }
+        for (const c of children) pushLeaf(c, reps > 1 ? r : undefined, reps > 1 ? reps : undefined);
+      }
     }
     return steps;
   }

@@ -17,9 +17,9 @@ export default function RunSummaryView({ run }: { run: RunRecord }) {
     <div className="space-y-3">
       <div>
         <div className="text-xl font-bold">{name}</div>
-        <div className="flex items-center gap-2 text-sm text-slate-400">
+        <div className="flex items-center gap-2 text-sm text-haze">
           <CategoryBadge category={run.category} />
-          {run.simulated && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
+          {run.simulated && <span className="text-xs font-bold text-warmup">{t('sim')}</span>}
           {d.toLocaleDateString(locale)} {d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
         </div>
       </div>
@@ -31,7 +31,7 @@ export default function RunSummaryView({ run }: { run: RunRecord }) {
         <Stat label={t('m.elevGain')} value={`+${Math.round(run.elevationGainMeters)}`} unit={t('unit.m')} />
         <Stat label={t('m.elevLoss')} value={`-${Math.round(run.elevationLossMeters)}`} unit={t('unit.m')} />
       </Card>
-      <div className="text-xs text-slate-500">{t('s.elevNote')}</div>
+      <div className="text-xs text-dim">{t('s.elevNote')}</div>
       <RunMap run={run} />
       <Card>
         <h2 className="mb-2 font-bold">{t('s.splits')}</h2>

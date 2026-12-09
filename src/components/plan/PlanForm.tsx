@@ -13,9 +13,9 @@ import { flattenPlan } from '../../engine/flattenPlan';
 import { stepName, useI18n } from '../../i18n';
 import { CATEGORIES, STEP_STYLE, btnGhost, btnPrimary } from '../ui';
 
-const input = 'w-full rounded-lg bg-slate-800 px-3 py-2 text-base';
-const label = 'text-xs uppercase tracking-wide text-slate-400';
-const iconBtn = 'rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-bold disabled:opacity-30';
+const input = 'w-full rounded-lg bg-raised px-3 py-2 text-base';
+const label = 'text-xs text-haze';
+const iconBtn = 'rounded-lg bg-raised px-3 py-1.5 text-sm font-bold disabled:opacity-30';
 
 const KINDS: StepKind[] = ['warmup', 'steady', 'work', 'rest', 'cooldown'];
 
@@ -72,7 +72,7 @@ function Target({
           value={value > 0 ? value : ''}
           onChange={(e) => onChange(type, e.target.value === '' ? 0 : Number(e.target.value))}
         />
-        <span className="pointer-events-none absolute end-3 top-2.5 text-sm text-slate-400">
+        <span className="pointer-events-none absolute end-3 top-2.5 text-sm text-haze">
           {type === 'distance' ? t('unit.m') : t('unit.sec')}
         </span>
       </div>
@@ -124,11 +124,11 @@ function LeafRow({
   const { t } = useI18n();
   return (
     <div
-      className="space-y-2 rounded-xl bg-slate-900 p-3"
+      className="space-y-2 rounded-xl bg-panel p-3"
       style={{ borderInlineStart: `5px solid ${STEP_STYLE[step.kind].hex}` }}
     >
       <div className="flex items-center gap-2">
-        <span className="w-6 text-center text-sm font-bold text-slate-400">{index + 1}</span>
+        <span className="w-6 text-center text-sm font-bold text-haze">{index + 1}</span>
         <select
           className={`${input} min-w-0 flex-1`}
           value={step.kind}
@@ -162,7 +162,7 @@ function LeafRow({
             <option value="stand">{t('rest.stand')}</option>
           </select>
           {step.restMode === 'stand' && step.targetType === 'distance' && (
-            <div className="text-sm text-amber-300">{t('f.standWarn')}</div>
+            <div className="text-sm text-warmup">{t('f.standWarn')}</div>
           )}
         </>
       )}
@@ -199,10 +199,10 @@ function ItemList({
     <div className="space-y-3">
       {items.map((it, i) =>
         it.kind === 'repeat' ? (
-          <div key={it.id} className="space-y-3 rounded-xl border-2 border-sky-500/50 bg-slate-900/40 p-3">
+          <div key={it.id} className="space-y-3 rounded-xl border-2 border-rest/50 bg-panel/40 p-3">
             <div className="flex items-center gap-2">
-              <span className="w-6 text-center text-sm font-bold text-slate-400">{i + 1}</span>
-              <span className="font-bold text-sky-300">{t('f.repeatBlock')}</span>
+              <span className="w-6 text-center text-sm font-bold text-haze">{i + 1}</span>
+              <span className="font-bold text-rest">{t('f.repeatBlock')}</span>
               <span className="flex-1" />
               <RowActions i={i} len={items.length} onMove={(d) => move(i, d)} onDup={() => dup(i)} onRemove={() => remove(i)} />
             </div>
@@ -217,7 +217,7 @@ function ItemList({
                 onChange={(e) => patch(i, { repetitions: Math.floor(Number(e.target.value)) })}
               />
             </div>
-            <div className="space-y-3 border-sky-500/30 ps-3" style={{ borderInlineStart: '2px solid' }}>
+            <div className="space-y-3 border-rest/30 ps-3" style={{ borderInlineStart: '2px solid' }}>
               <ItemList
                 items={it.steps}
                 onChange={(steps) => patch(i, { steps: steps as CustomStep[] })}
@@ -228,7 +228,7 @@ function ItemList({
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                className="h-5 w-5 accent-sky-400"
+                className="h-5 w-5 accent-rest"
                 checked={it.skipLastRest}
                 onChange={(e) => patch(i, { skipLastRest: e.target.checked })}
               />
@@ -250,7 +250,7 @@ function ItemList({
       )}
 
       <select
-        className="w-full rounded-xl bg-emerald-500 px-4 py-3 text-base font-semibold text-slate-950"
+        className="w-full rounded-xl bg-chalk px-4 py-3 text-base font-semibold text-ink"
         value=""
         onChange={(e) => {
           const v = e.target.value;
@@ -262,12 +262,12 @@ function ItemList({
           {addLabel}
         </option>
         {allowRepeat && (
-          <option value="repeat" className="bg-slate-800 text-slate-100">
+          <option value="repeat" className="bg-raised text-chalk">
             {t('f.repeatBlock')}
           </option>
         )}
         {KINDS.map((k) => (
-          <option key={k} value={k} className="bg-slate-800 text-slate-100">
+          <option key={k} value={k} className="bg-raised text-chalk">
             {stepName(t, { kind: k })}
           </option>
         ))}
@@ -365,13 +365,13 @@ export default function PlanForm({
 
       <div className="text-lg font-bold">{t('f.steps')}</div>
       {items.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-haze">
           {t('f.empty')}
         </div>
       )}
       <ItemList items={items} onChange={(next) => set({ steps: next })} allowRepeat addLabel={t('f.addStep')} />
       {totalM > 0 && (
-        <div className="text-sm text-slate-400">
+        <div className="text-sm text-haze">
           {t('f.total')}: <bdi dir="ltr">{(totalM / 1000).toFixed(2)} {t('unit.km')}</bdi>
         </div>
       )}
@@ -382,13 +382,13 @@ export default function PlanForm({
       </div>
 
       {onDelete && (
-        <button className="w-full rounded-xl border border-rose-500/40 px-4 py-3 font-semibold text-rose-300" onClick={onDelete}>
+        <button className="w-full rounded-xl border border-fast/40 px-4 py-3 font-semibold text-fast" onClick={onDelete}>
           {t('p.deleteBtn')}
         </button>
       )}
 
       {/* Always-visible action bar (covers the bottom nav while editing). */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/95 backdrop-blur">
         <div className="mx-auto flex max-w-md gap-2 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <button className={`${btnGhost} flex-1`} onClick={onCancel}>{t('f.cancel')}</button>
           <button className={`${btnPrimary} flex-1`} disabled={!valid} onClick={() => onSave({ ...p, name: p.name.trim() })}>

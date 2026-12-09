@@ -7,19 +7,19 @@ export default function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: T
   const item = (id: Tab, label: string) => (
     <button
       onClick={() => onChange(id)}
-      className={`flex-1 py-4 text-sm font-semibold ${tab === id ? 'text-emerald-400' : 'text-slate-400'}`}
+      className={`flex-1 py-4 text-sm font-semibold ${tab === id ? 'text-steady' : 'text-haze'}`}
     >
       {label}
     </button>
   );
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-slate-800 bg-slate-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       {item('plans', t('navWorkouts'))}
       {item('history', t('navHistory'))}
       {item('account', t('navAccount'))}
       <button
         onClick={() => setLang(lang === 'he' ? 'en' : 'he')}
-        className="px-4 text-sm font-bold text-amber-300"
+        className="px-4 text-sm font-bold text-warmup"
         aria-label="Language"
       >
         {t('switchLang')}

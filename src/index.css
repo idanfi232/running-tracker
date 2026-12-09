@@ -1,11 +1,19 @@
+@import '@fontsource-variable/rubik/wght.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.leaflet-container { background: #0b0f14; font-family: inherit; }
-.leaflet-control-attribution { background: rgba(15, 23, 42, 0.85) !important; color: #94a3b8 !important; font-size: 10px; }
-.leaflet-control-attribution a { color: #cbd5e1 !important; }
-.leaflet-bar a { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+.leaflet-container { background: #0D1626; font-family: inherit; }
+.leaflet-control-attribution { background: rgba(13, 22, 38, 0.85) !important; color: #9DB0CF !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #F1F4FA !important; }
+.leaflet-bar a { background: #1E2E4D; color: #F1F4FA; border-color: #2B3C5E; }
 
 /* Dark look for the default (light) OpenStreetMap tiles */
 .map-darken .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.7); }
+
+body { background: #0D1626; color: #F1F4FA; font-family: 'Rubik Variable', system-ui, sans-serif; }
+:focus-visible { outline: 2px solid #F1F4FA; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -5,11 +5,11 @@ import { Ltr, STEP_STYLE } from '../ui';
 
 export default function StepBreakdownTable({ steps }: { steps: ExecutedStepSummary[] }) {
   const { t } = useI18n();
-  if (steps.length === 0) return <div className="text-sm text-slate-400">{t('s.noSteps')}</div>;
+  if (steps.length === 0) return <div className="text-sm text-haze">{t('s.noSteps')}</div>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm tabular-nums">
-        <thead className="text-start text-xs uppercase text-slate-400">
+        <thead className="text-start text-xs text-haze">
           <tr>
             <th className="py-1 pe-2 text-start">{t('th.step')}</th>
             <th className="pe-2 text-start">{t('th.dist')}</th>
@@ -20,7 +20,7 @@ export default function StepBreakdownTable({ steps }: { steps: ExecutedStepSumma
         </thead>
         <tbody>
           {steps.map((s) => (
-            <tr key={s.stepIndex} className="border-t border-slate-800">
+            <tr key={s.stepIndex} className="border-t border-line">
               <td className={`py-2 pe-2 font-semibold ${STEP_STYLE[s.kind].text}`}>{stepName(t, s)}</td>
               <td className="pe-2">
                 <Ltr>{formatMeters(s.actualDistanceMeters, t('unit.km'), t('unit.m'))}</Ltr>

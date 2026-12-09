@@ -34,7 +34,7 @@ export default function RouteMap({ run }: { run: RunRecord }) {
   segs.push({ d: cur.d, color: STEP_STYLE[cur.kind].hex });
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-2xl bg-slate-900">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-2xl bg-panel">
       {segs.map((s, i) => (
         <path key={i} d={s.d} fill="none" stroke={s.color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       ))}

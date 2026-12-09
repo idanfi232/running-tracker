@@ -81,12 +81,12 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
             <div className="flex items-center gap-2">
               <CategoryBadge category={category} />
               <GpsBadge accuracy={gpsAcc} />
-              {mode === 'sim' && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
+              {mode === 'sim' && <span className="text-xs font-bold text-warmup">{t('sim')}</span>}
             </div>
           </div>
           {mapMode === 'real' && (
             <button
-              className={`${small} ${showLiveMap ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`}
+              className={`${small} ${showLiveMap ? 'bg-chalk text-ink' : 'bg-raised'}`}
               aria-label={t('map.title')}
               aria-pressed={showLiveMap}
               onClick={() => setLiveMap(showLiveMap ? 'off' : 'on')}
@@ -95,7 +95,7 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
             </button>
           )}
           <button
-            className={`${small} bg-slate-800`}
+            className={`${small} bg-raised`}
             onClick={() => {
               const m = NEXT_MODE[audioMode];
               audio.setMode(m);
@@ -107,24 +107,24 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
         </header>
 
         {session.gpsError && (
-          <div className="rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs text-rose-200">GPS: {session.gpsError}</div>
+          <div className="rounded-lg bg-fast/20 px-3 py-1.5 text-xs text-fast">GPS: {session.gpsError}</div>
         )}
 
         <ActiveStepCard snap={snap} compact={compact} />
         <MetricsGrid snap={snap} compact={compact} />
 
         {session.lastAnnouncement && (
-          <div className="truncate rounded-lg bg-slate-900 px-3 py-1 text-xs text-slate-300">💬 {session.lastAnnouncement}</div>
+          <div className="truncate rounded-lg bg-panel px-3 py-1 text-xs text-haze">💬 {session.lastAnnouncement}</div>
         )}
 
         {mode === 'sim' && (
-          <div className="flex items-center gap-2 rounded-lg bg-slate-900 p-1.5 text-xs">
-            <span className="px-1 text-slate-400">{t('simSpeed')}</span>
+          <div className="flex items-center gap-2 rounded-lg bg-panel p-1.5 text-xs">
+            <span className="px-1 text-haze">{t('simSpeed')}</span>
             {[1, 5, 20].map((s) => (
               <button
                 key={s}
                 onClick={() => setSimSpeed(s)}
-                className={`flex-1 rounded-md py-1 font-bold ${simSpeed === s ? 'bg-amber-400 text-slate-950' : 'bg-slate-800'}`}
+                className={`flex-1 rounded-md py-1 font-bold ${simSpeed === s ? 'bg-warmup text-ink' : 'bg-raised'}`}
               >
                 {s}x
               </button>
@@ -142,15 +142,15 @@ function RunScreen({ plan, mode, simSpeed: initialSpeed, onFinished, onAbort }: 
       </div>
 
       {/* Controls stay pinned to the bottom */}
-      <div className="shrink-0 border-t border-slate-800 bg-slate-950 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+      <div className="shrink-0 border-t border-line bg-ink p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-3 gap-2">
-          <button className={`${bar} ${paused ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`} onClick={paused ? session.resume : session.pause}>
+          <button className={`${bar} ${paused ? 'bg-chalk text-ink' : 'bg-raised'}`} onClick={paused ? session.resume : session.pause}>
             {paused ? t('resume') : t('pause')}
           </button>
-          <button className={`${bar} bg-slate-800`} onClick={session.skip} disabled={!snap.step || paused}>
+          <button className={`${bar} bg-raised`} onClick={session.skip} disabled={!snap.step || paused}>
             {t('nextStep')}
           </button>
-          <button className={`${bar} bg-slate-800`} onClick={finishTap}>
+          <button className={`${bar} bg-raised`} onClick={finishTap}>
             {t('finish')}
           </button>
         </div>
@@ -188,8 +188,8 @@ function Countdown({ onDone, onAbort }: { onDone: () => void; onAbort: () => voi
   }, [n, onDone]);
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
-      <div className="text-xl font-semibold text-slate-300">{t('cd.ready')}</div>
-      <div key={n} className="animate-pulse text-[9rem] font-black leading-none tabular-nums text-emerald-400">
+      <div className="text-xl font-semibold text-haze">{t('cd.ready')}</div>
+      <div key={n} className="animate-pulse text-[9rem] font-black leading-none tabular-nums text-steady">
         {n || ''}
       </div>
       <button className={btnGhost} onClick={onAbort}>{t('f.cancel')}</button>

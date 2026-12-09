@@ -15,7 +15,7 @@ export default function RunDetailPage({ runId, onBack }: { runId: string; onBack
     <div className="mx-auto max-w-md space-y-3 p-4 pb-24">
       <button className={btnGhost} onClick={onBack}>{t('back')}</button>
       {run === undefined ? (
-        <div className="text-slate-400">{t('loading')}</div>
+        <div className="text-haze">{t('loading')}</div>
       ) : run === null ? (
         <div>{t('notFound')}</div>
       ) : (

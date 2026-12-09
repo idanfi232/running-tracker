@@ -47,5 +47,5 @@ export default function RunMapLeaflet({ run, onFail }: { run: RunRecord; onFail:
   }, [run]);
 
   // isolate: keep Leaflet's internal z-indexes below dialogs, toasts and the nav bar
-  return <div ref={ref} dir="ltr" className={`isolate h-72 w-full overflow-hidden rounded-2xl bg-slate-900 ${MAP_DARKEN_CLASS}`} />;
+  return <div ref={ref} dir="ltr" className={`isolate h-72 w-full overflow-hidden rounded-2xl bg-panel ${MAP_DARKEN_CLASS}`} />;
 }

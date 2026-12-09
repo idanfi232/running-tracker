@@ -27,11 +27,11 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
     <div className="mx-auto max-w-md space-y-3 p-4 pb-24">
       <h1 className="text-2xl font-bold">{t('acct.title')}</h1>
 
-      {!configured && <Card className="text-slate-300">{t('acct.notConfigured')}</Card>}
+      {!configured && <Card className="text-haze">{t('acct.notConfigured')}</Card>}
 
       {configured && !user && (
         <Card className="space-y-3">
-          <div className="text-slate-300">{t('acct.localOnly')}</div>
+          <div className="text-haze">{t('acct.localOnly')}</div>
           <button className={`${btnPrimary} w-full`} onClick={onSignIn}>{t('acct.signIn')}</button>
         </Card>
       )}
@@ -39,18 +39,18 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
       {configured && user && (
         <>
           <Card className="space-y-2">
-            <div className="text-sm text-slate-400">{t('acct.signedInAs')}</div>
+            <div className="text-sm text-haze">{t('acct.signedInAs')}</div>
             <div className="break-all text-lg font-bold" dir="ltr">{user.email ?? user.displayName}</div>
             <div className="flex items-center gap-2 text-sm">
               <span
-                className={`h-2.5 w-2.5 rounded-full ${status === 'synced' ? 'bg-emerald-400' : status === 'syncing' ? 'bg-amber-400' : 'bg-slate-500'}`}
+                className={`h-2.5 w-2.5 rounded-full ${status === 'synced' ? 'bg-steady' : status === 'syncing' ? 'bg-warmup' : 'bg-dim'}`}
               />
               {t(`acct.sync.${status}`)}
             </div>
           </Card>
           <button className={`${btnGhost} w-full`} onClick={() => void signOut()}>{t('acct.signOut')}</button>
           <button
-            className="w-full rounded-xl border border-rose-500/40 px-4 py-3 font-semibold text-rose-300"
+            className="w-full rounded-xl border border-fast/40 px-4 py-3 font-semibold text-fast"
             onClick={() => setConfirmDel(true)}
           >
             {t('acct.delete')}
@@ -61,35 +61,35 @@ export default function AccountPage({ onSignIn }: { onSignIn: () => void }) {
       <Card className="space-y-3">
         <div className="font-bold">{t('map.title')}</div>
         {(['real', 'simple'] as const).map((m) => (
-          <label key={m} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ${mapMode === m ? 'bg-emerald-500/10 ring-emerald-500/60' : 'bg-slate-800/60 ring-slate-700'}`}>
-            <input type="radio" name="mapMode" className="mt-1 h-5 w-5 accent-emerald-500" checked={mapMode === m} onChange={() => setMapMode(m)} />
+          <label key={m} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ${mapMode === m ? 'bg-steady/10 ring-chalk/60' : 'bg-raised/60 ring-line'}`}>
+            <input type="radio" name="mapMode" className="mt-1 h-5 w-5 accent-chalk" checked={mapMode === m} onChange={() => setMapMode(m)} />
             <span>
               <span className="block font-semibold">{t(`map.${m}`)}</span>
-              <span className="block text-sm text-slate-400">{t(`map.${m}Desc`)}</span>
+              <span className="block text-sm text-haze">{t(`map.${m}Desc`)}</span>
             </span>
           </label>
         ))}
         {mapMode === 'real' && (
-          <label className="flex items-start justify-between gap-3 rounded-xl bg-slate-800/60 p-3 ring-1 ring-slate-700">
+          <label className="flex items-start justify-between gap-3 rounded-xl bg-raised/60 p-3 ring-1 ring-line">
             <span>
               <span className="block font-semibold">{t('map.live')}</span>
-              <span className="block text-sm text-slate-400">{t('map.liveDesc')}</span>
+              <span className="block text-sm text-haze">{t('map.liveDesc')}</span>
             </span>
-            <input type="checkbox" className="mt-1 h-6 w-6 accent-emerald-500" checked={liveMap === 'on'} onChange={(e) => setLiveMap(e.target.checked ? 'on' : 'off')} />
+            <input type="checkbox" className="mt-1 h-6 w-6 accent-chalk" checked={liveMap === 'on'} onChange={(e) => setLiveMap(e.target.checked ? 'on' : 'off')} />
           </label>
         )}
       </Card>
 
       <div className="pt-6">
-        <button className="text-xs text-slate-500 underline" onClick={() => setDevOpen(!devOpen)}>
+        <button className="text-xs text-dim underline" onClick={() => setDevOpen(!devOpen)}>
           {t('dev.title')}
         </button>
         {devOpen && (
-          <label className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-slate-900 p-3 text-sm">
+          <label className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-panel p-3 text-sm">
             <span>{t('dev.sim')}</span>
             <input
               type="checkbox"
-              className="h-5 w-5 accent-amber-400"
+              className="h-5 w-5 accent-warmup"
               checked={dev}
               onChange={(e) => {
                 setDevMode(e.target.checked);

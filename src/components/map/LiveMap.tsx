@@ -50,10 +50,10 @@ export default function LiveMap({ getPoints }: { getPoints: () => GpsPoint[] }) 
   }, []);
 
   return (
-    <div className={`relative isolate h-full w-full overflow-hidden rounded-2xl bg-slate-900 ${MAP_DARKEN_CLASS}`} dir="ltr">
+    <div className={`relative isolate h-full w-full overflow-hidden rounded-2xl bg-panel ${MAP_DARKEN_CLASS}`} dir="ltr">
       <div ref={ref} className="h-full w-full" />
       {!hasFix && (
-        <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center bg-slate-950/60 text-sm font-semibold text-slate-200">
+        <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center bg-ink/60 text-sm font-semibold text-chalk">
           {t('map.acquiring')}
         </div>
       )}

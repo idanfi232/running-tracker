@@ -20,7 +20,7 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
   const planNames = useMemo(() => [...new Set(runs.map(nameOf))], [runs, t]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = runs.filter((r) => (cat === 'all' || r.category === cat) && (plan === 'all' || nameOf(r) === plan));
   const chip = (active: boolean) =>
-    `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800'}`;
+    `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${active ? 'bg-chalk text-ink' : 'bg-raised'}`;
 
   return (
     <div className="mx-auto max-w-md space-y-3 p-4 pb-24">
@@ -32,7 +32,7 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
           </button>
         ))}
       </div>
-      <select className="w-full rounded-lg bg-slate-800 px-3 py-2" value={plan} onChange={(e) => setPlan(e.target.value)}>
+      <select className="w-full rounded-lg bg-raised px-3 py-2" value={plan} onChange={(e) => setPlan(e.target.value)}>
         <option value="all">{t('h.allWorkouts')}</option>
         {planNames.map((n) => (
           <option key={n}>{n}</option>
@@ -43,7 +43,7 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
         <Card>
           <h2 className="mb-2 font-bold">{t('h.compare', { name: plan })}</h2>
           <table className="w-full text-sm tabular-nums">
-            <thead className="text-xs uppercase text-slate-400">
+            <thead className="text-xs text-haze">
               <tr>
                 <th className="text-start">{t('th.date')}</th>
                 <th className="text-start">{t('unit.km')}</th>
@@ -53,7 +53,7 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
             </thead>
             <tbody>
               {shown.map((r) => (
-                <tr key={r.id} className="border-t border-slate-800">
+                <tr key={r.id} className="border-t border-line">
                   <td className="py-1.5">{new Date(r.startedAt).toLocaleDateString(locale)}</td>
                   <td><Ltr>{formatKm(r.totalDistanceMeters)}</Ltr></td>
                   <td><Ltr>{formatDuration(r.totalDurationSeconds)}</Ltr></td>
@@ -65,25 +65,25 @@ export default function HistoryPage({ onOpen }: { onOpen: (id: string) => void }
         </Card>
       )}
 
-      {shown.length === 0 && <div className="py-10 text-center text-slate-400">{t('h.none')}</div>}
+      {shown.length === 0 && <div className="py-10 text-center text-haze">{t('h.none')}</div>}
       {shown.map((r) => (
         <Card key={r.id} className="space-y-1">
           <button className="w-full text-start" onClick={() => onOpen(r.id)}>
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold">{nameOf(r)}</span>
               <span className="flex items-center gap-2">
-                {r.simulated && <span className="text-xs font-bold text-amber-300">{t('sim')}</span>}
+                {r.simulated && <span className="text-xs font-bold text-warmup">{t('sim')}</span>}
                 <CategoryBadge category={r.category} />
               </span>
             </div>
-            <div className="text-sm text-slate-400">{new Date(r.startedAt).toLocaleString(locale)}</div>
+            <div className="text-sm text-haze">{new Date(r.startedAt).toLocaleString(locale)}</div>
             <div className="mt-1 flex gap-4 text-sm tabular-nums">
               <span><Ltr>{formatKm(r.totalDistanceMeters)}</Ltr> {t('unit.km')}</span>
               <Ltr>{formatDuration(r.totalDurationSeconds)}</Ltr>
               <span><Ltr>{formatPace(r.avgPaceSecPerKm)}</Ltr> {t('unit.perKm')}</span>
             </div>
           </button>
-          <button className="text-xs text-slate-500 underline" onClick={() => setToDelete(r)}>
+          <button className="text-xs text-dim underline" onClick={() => setToDelete(r)}>
             {t('h.delete')}
           </button>
         </Card>

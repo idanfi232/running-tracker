@@ -118,7 +118,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
           <span>{t('p.sim')}</span>
           <input
             type="checkbox"
-            className="h-6 w-6 accent-amber-400"
+            className="h-6 w-6 accent-warmup"
             checked={useSim}
             onChange={(e) => {
               setUseSim(e.target.checked);
@@ -129,7 +129,7 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
         {useSim && (
           <div className="flex gap-2">
             {[1, 5, 20].map((s) => (
-              <button key={s} onClick={() => setSimSpeed(s)} className={`flex-1 rounded-lg py-2 font-bold ${simSpeed === s ? 'bg-amber-400 text-slate-950' : 'bg-slate-800'}`}>
+              <button key={s} onClick={() => setSimSpeed(s)} className={`flex-1 rounded-lg py-2 font-bold ${simSpeed === s ? 'bg-warmup text-ink' : 'bg-raised'}`}>
                 {s}x
               </button>
             ))}
@@ -154,19 +154,19 @@ export default function PlansPage({ onStart }: { onStart: (r: StartRequest) => v
             >
               <div className="min-w-0 flex-1">
                 <div className="truncate text-lg font-bold">{name}</div>
-                <div className="mt-0.5 text-sm text-slate-400">{describe(p, t, arrow)}</div>
+                <div className="mt-0.5 text-sm text-haze">{describe(p, t, arrow)}</div>
               </div>
               <div className="flex shrink-0 flex-col items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 <button
                   aria-label={t('p.start')}
-                  className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-slate-950 active:scale-95"
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-chalk text-ink active:scale-95"
                   onClick={() => start(p)}
                 >
                   <PlayIcon />
                 </button>
                 <button
                   aria-label={t('p.copy')}
-                  className="rounded-lg p-1.5 text-slate-400 active:scale-95"
+                  className="rounded-lg p-1.5 text-haze active:scale-95"
                   onClick={async () => {
                     const now = new Date().toISOString();
                     await savePlan({ ...p, id: crypto.randomUUID(), name: `${name} (${t('p.copySuffix')})`, createdAt: now, updatedAt: now });

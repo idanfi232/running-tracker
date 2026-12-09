@@ -109,13 +109,13 @@ export default function App() {
     setAuthOpen(false);
   };
 
-  if (!authReady) return <div className="p-6 text-slate-400">{t('loading')}</div>;
+  if (!authReady) return <div className="p-6 text-haze">{t('loading')}</div>;
 
   // First launch with cloud configured: offer sign-in (can be skipped).
   if (configured && !user && !authSeen) return <AuthScreen canSkip onDone={finishAuthStep} />;
   if (authOpen) return <AuthScreen canSkip onDone={finishAuthStep} />;
 
-  if (dbFor !== dbKey) return <div className="p-6 text-slate-400">{t('loading')}</div>;
+  if (dbFor !== dbKey) return <div className="p-6 text-haze">{t('loading')}</div>;
 
   if (offer && uid) {
     const decide = async (yes: boolean) => {

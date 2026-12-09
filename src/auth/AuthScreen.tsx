@@ -3,7 +3,7 @@ import { btnGhost, btnPrimary } from '../components/ui';
 import { useI18n } from '../i18n';
 import { authErrorKey, useAuth } from './AuthProvider';
 
-const input = 'w-full rounded-lg bg-slate-800 px-3 py-3 text-base';
+const input = 'w-full rounded-lg bg-raised px-3 py-3 text-base';
 
 export default function AuthScreen({ onDone, canSkip }: { onDone: () => void; canSkip: boolean }) {
   const { t, lang, setLang } = useI18n();
@@ -32,7 +32,7 @@ export default function AuthScreen({ onDone, canSkip }: { onDone: () => void; ca
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
       <div className="flex justify-end">
-        <button className="text-sm font-bold text-amber-300" onClick={() => setLang(lang === 'he' ? 'en' : 'he')}>
+        <button className="text-sm font-bold text-warmup" onClick={() => setLang(lang === 'he' ? 'en' : 'he')}>
           {t('switchLang')}
         </button>
       </div>
@@ -67,8 +67,8 @@ export default function AuthScreen({ onDone, canSkip }: { onDone: () => void; ca
           minLength={mode === 'up' ? 6 : undefined}
           required
         />
-        {error && <div className="rounded-lg bg-rose-500/15 p-3 text-sm text-rose-200">{error}</div>}
-        {info && <div className="rounded-lg bg-emerald-500/15 p-3 text-sm text-emerald-200">{info}</div>}
+        {error && <div className="rounded-lg bg-fast/15 p-3 text-sm text-fast">{error}</div>}
+        {info && <div className="rounded-lg bg-steady/15 p-3 text-sm text-steady">{info}</div>}
         <button className={`${btnPrimary} w-full`} type="submit" disabled={busy}>
           {mode === 'in' ? t('auth.signinBtn') : t('auth.signupBtn')}
         </button>
@@ -76,7 +76,7 @@ export default function AuthScreen({ onDone, canSkip }: { onDone: () => void; ca
 
       {mode === 'in' && (
         <button
-          className="text-start text-sm text-slate-400 underline"
+          className="text-start text-sm text-haze underline"
           disabled={busy}
           onClick={async () => {
             setError(null);
@@ -94,26 +94,26 @@ export default function AuthScreen({ onDone, canSkip }: { onDone: () => void; ca
         </button>
       )}
 
-      <div className="flex items-center gap-3 text-sm text-slate-500">
-        <div className="h-px flex-1 bg-slate-800" />
+      <div className="flex items-center gap-3 text-sm text-dim">
+        <div className="h-px flex-1 bg-raised" />
         {t('auth.or')}
-        <div className="h-px flex-1 bg-slate-800" />
+        <div className="h-px flex-1 bg-raised" />
       </div>
 
       <button className={`${btnGhost} w-full`} disabled={busy} onClick={() => void run(google)}>
         {t('auth.google')}
       </button>
 
-      <button className="text-sm text-slate-300 underline" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
+      <button className="text-sm text-haze underline" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
         {mode === 'in' ? t('auth.switchToSignup') : t('auth.switchToSignin')}
       </button>
 
       {canSkip && (
-        <div className="mt-2 space-y-1 border-t border-slate-800 pt-4 text-center">
-          <button className="font-semibold text-slate-200 underline" onClick={onDone}>
+        <div className="mt-2 space-y-1 border-t border-line pt-4 text-center">
+          <button className="font-semibold text-chalk underline" onClick={onDone}>
             {t('auth.skip')}
           </button>
-          <div className="text-xs text-slate-500">{t('auth.skipNote')}</div>
+          <div className="text-xs text-dim">{t('auth.skipNote')}</div>
         </div>
       )}
     </div>

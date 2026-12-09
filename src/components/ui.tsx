@@ -5,11 +5,11 @@ import type { StepKind, WorkoutCategory } from '../types/workout';
 export const CATEGORIES: WorkoutCategory[] = ['volume', 'tempo', 'intervals', 'recovery', 'race'];
 
 const CAT_STYLE: Record<WorkoutCategory, string> = {
-  volume: 'bg-sky-500/20 text-sky-300',
-  tempo: 'bg-amber-500/20 text-amber-300',
-  intervals: 'bg-rose-500/20 text-rose-300',
-  recovery: 'bg-emerald-500/20 text-emerald-300',
-  race: 'bg-violet-500/20 text-violet-300',
+  volume: 'bg-rest/20 text-rest',
+  tempo: 'bg-warmup/20 text-warmup',
+  intervals: 'bg-fast/20 text-fast',
+  recovery: 'bg-steady/20 text-steady',
+  race: 'bg-cooldown/20 text-cooldown',
 };
 
 /** Keeps numbers, signs and times left-to-right inside RTL text. */
@@ -20,22 +20,22 @@ export function Ltr({ children }: { children: ReactNode }) {
 export function CategoryBadge({ category }: { category: WorkoutCategory }) {
   const { t } = useI18n();
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${CAT_STYLE[category]}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${CAT_STYLE[category]}`}>
       {t(`cat.${category}`)}
     </span>
   );
 }
 
 export const STEP_STYLE: Record<StepKind, { text: string; bg: string; bar: string; hex: string }> = {
-  steady: { text: 'text-emerald-300', bg: 'bg-emerald-500/15', bar: 'bg-emerald-400', hex: '#34d399' },
-  warmup: { text: 'text-amber-300', bg: 'bg-amber-500/15', bar: 'bg-amber-400', hex: '#fbbf24' },
-  work: { text: 'text-rose-300', bg: 'bg-rose-500/15', bar: 'bg-rose-500', hex: '#f43f5e' },
-  rest: { text: 'text-sky-300', bg: 'bg-sky-500/15', bar: 'bg-sky-400', hex: '#38bdf8' },
-  cooldown: { text: 'text-violet-300', bg: 'bg-violet-500/15', bar: 'bg-violet-400', hex: '#a78bfa' },
+  steady: { text: 'text-steady', bg: 'bg-steady/15', bar: 'bg-steady', hex: '#3CCDB7' },
+  warmup: { text: 'text-warmup', bg: 'bg-warmup/15', bar: 'bg-warmup', hex: '#F3C14E' },
+  work: { text: 'text-fast', bg: 'bg-fast/15', bar: 'bg-fast', hex: '#FF6155' },
+  rest: { text: 'text-rest', bg: 'bg-rest/15', bar: 'bg-rest', hex: '#5FA8FF' },
+  cooldown: { text: 'text-cooldown', bg: 'bg-cooldown/15', bar: 'bg-cooldown', hex: '#A78BFA' },
 };
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-slate-900 p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl bg-panel p-4 ${className}`}>{children}</div>;
 }
 
 /** A stat in its own tile ("cube") with a clear, larger label. */
@@ -53,11 +53,11 @@ export function Stat({
   compact?: boolean;
 }) {
   return (
-    <div className={`rounded-xl bg-slate-800/70 ring-1 ring-slate-700/60 ${compact ? 'px-2.5 py-1.5' : 'p-3'}`}>
-      <div className={`font-semibold text-slate-300 ${compact ? 'text-xs' : 'mb-1 text-sm'}`}>{label}</div>
-      <div className={`font-bold tabular-nums leading-tight ${compact ? (big ? 'text-3xl' : 'text-lg') : big ? 'text-4xl' : 'text-xl'}`}>
+    <div className={`rounded-xl bg-raised/70 ring-1 ring-line/60 ${compact ? 'px-2.5 py-1.5' : 'p-3'}`}>
+      <div className={`font-semibold text-haze ${compact ? 'text-xs' : 'mb-1 text-sm'}`}>{label}</div>
+      <div className={`font-num font-semibold tabular-nums leading-none ${compact ? (big ? 'text-3xl' : 'text-lg') : big ? 'text-4xl' : 'text-xl'}`}>
         <Ltr>{value}</Ltr>
-        {unit && <span className="ms-1 text-sm font-medium text-slate-400">{unit}</span>}
+        {unit && <span className="ms-1 text-sm font-medium text-haze">{unit}</span>}
       </div>
     </div>
   );
@@ -65,9 +65,9 @@ export function Stat({
 
 export const btn =
   'rounded-xl px-4 py-3 text-base font-semibold active:scale-95 transition disabled:opacity-40';
-export const btnPrimary = `${btn} bg-emerald-500 text-slate-950`;
-export const btnGhost = `${btn} bg-slate-800 text-slate-100`;
-export const btnDanger = `${btn} bg-rose-600 text-white`;
+export const btnPrimary = `${btn} bg-chalk text-ink`;
+export const btnGhost = `${btn} bg-raised text-chalk`;
+export const btnDanger = `${btn} bg-danger text-chalk`;
 
 export function PlayIcon({ className = 'h-7 w-7' }: { className?: string }) {
   return (
@@ -108,12 +108,12 @@ export function ConfirmDialog({
       <div
         role="alertdialog"
         aria-modal="true"
-        className="w-full max-w-sm rounded-2xl bg-slate-900 p-5 shadow-2xl ring-1 ring-slate-700"
+        className="w-full max-w-sm rounded-2xl bg-panel p-5 shadow-2xl ring-1 ring-line"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-full text-2xl ${tone === 'danger' ? 'bg-rose-500/15' : 'bg-emerald-500/15'}`}>{tone === 'danger' ? '🗑️' : '☁️'}</div>
+        <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-full text-2xl ${tone === 'danger' ? 'bg-fast/15' : 'bg-steady/15'}`}>{tone === 'danger' ? '🗑️' : '☁️'}</div>
         <h2 className="text-xl font-bold">{title}</h2>
-        <p className="mt-2 text-slate-300">{message}</p>
+        <p className="mt-2 text-haze">{message}</p>
         <div className="mt-5 flex gap-2">
           <button className={`${btnGhost} flex-1`} onClick={onCancel}>{cancelLabel}</button>
           <button className={`${tone === 'danger' ? btnDanger : btnPrimary} flex-1`} onClick={onConfirm}>{confirmLabel}</button>
@@ -127,7 +127,7 @@ export function Toast({ message }: { message: string | null }) {
   if (!message) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4">
-      <div role="status" className="rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-lg">
+      <div role="status" className="rounded-full bg-chalk px-5 py-2.5 text-sm font-semibold text-ink shadow-lg">
         ✓ {message}
       </div>
     </div>
@@ -156,16 +156,16 @@ export function FinishDialog({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-6">
-      <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-slate-900 p-5 shadow-2xl ring-1 ring-slate-700">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-2xl">🏁</div>
+      <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-panel p-5 shadow-2xl ring-1 ring-line">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-steady/15 text-2xl">🏁</div>
         <h2 className="text-xl font-bold">{title}</h2>
-        <p className="mt-2 text-slate-300">{message}</p>
+        <p className="mt-2 text-haze">{message}</p>
         <div className="mt-5 flex gap-2">
           <button className={`${btnDanger} flex-1`} onClick={onDiscard}>{discardLabel}</button>
           <button className={`${btnPrimary} flex-1`} onClick={onSave}>{saveLabel}</button>
         </div>
         {onContinue && continueLabel && (
-          <button className="mt-3 w-full text-center text-sm text-slate-400 underline" onClick={onContinue}>
+          <button className="mt-3 w-full text-center text-sm text-haze underline" onClick={onContinue}>
             {continueLabel}
           </button>
         )}
